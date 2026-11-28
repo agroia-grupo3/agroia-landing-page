@@ -659,7 +659,10 @@
           title: "AgroIA | Chakraykipi unquykunata utqaylla tariy, mana internetwan",
           description: "AgroIA kafe, kakao chakrayuqkunata, kooperativakunatapas yanapan celularwan unquykunata tarinankupaq, mana internet kaptinpas."
         },
-        demo: { title: "Pruebana demo | AgroIA" }
+        demo: {
+          title: "Pruebana demo | AgroIA",
+          description: "AgroIA-pa hatun puriyninta navegadorpi pruebay: simulasqa diagnóstico, historial, willakuykuna, hampiy, kooperativapa panelninpas."
+        }
       },
       a11y: { skipToContent: "Willakuyman riy" },
       prefs: { label: "Simita, qillqatapas akllay", largeText: "Hatun qillqa" },
@@ -667,9 +670,10 @@
         label: "Hatun puriy", menu: "Menú", howItWorks: "Imaynatam llamkan", detection: "Imatam tarin", useCases: "Pikunapaq",
         plans: "Planakuna", faq: "Tapukuykuna", interactiveDemo: "Pruebana demo", requestDemo: "Demota mañakuy"
       },
-      common: { all: "Llapan", crop: "Chakra", season: "Watan" },
+      common: { all: "Llapan", crop: "Chakra", season: "Watan", pest: "Unquy", pestShort: "Unquy" },
+      pests: { frostyPodRot: "Moniliasis", blackPod: "Mazorca negra", coffeeRust: "Kafepa royan", inconclusive: "Mana sut'i", none: "Mana imapas" },
       crops: { cocoa: "Kakao", coffee: "Kafe" },
-      severity: { critical: "Sinchi", moderate: "Chawpi", mild: "Pisi", healthy: "Qhali" },
+      severity: { critical: "Sinchi", moderate: "Chawpi", mild: "Pisi", healthy: "Qhali", inconclusive: "Mana sut'i" },
       plots: { plot1: "Chakra 1 · Lote 2", plot2: "Chakra 2 · Lote 1", plot3: "Chakra 3 · Lote 4" },
       home: {
         hero: {
@@ -706,6 +710,7 @@
           eyebrow: "Pikunapaq", title: "San Martín chakrakunapaq ruwasqa",
           farmerTitle: "Chakrayuq", farmerText: "Chakranta qhawan, imatam ruranan yachan, churasqantapas waqaychan, mana señal kaptinpas.",
           technicianTitle: "Chakra técnico", technicianText: "Qhawariykunata qillqan mana libretawan; reporteqa kooperativaman chayan señal kutimuptin.",
+          quote: "“Ancha allin yanapaqmi rikukun, chakrapiqa manam internet kanchu; mana técnico chayamunanta suyaspa tiempota chinkachinanchikpaq, sachakunata hampinanchikpaqmi yanapawasun.”",
           quoteAuthor: "kakao chakrayuq (10 ha), Ledoy, Mariscal Cáceres, San Martín"
         },
         plans: {
@@ -748,24 +753,283 @@
       },
       cta: { title: "Kooperativaykipi AgroIA-ta rikuyta munankichu?", button: "Demota mañakuy" },
       footer: {
+        course: "© 2026 AgroIA · UPC · IHC y Tecnologías Móviles",
         tagline: "Kafe, kakao chakrakunapaq offline-first celular sistema",
         demoNote: "Simulasqa demo: willakuykunaqa ejemplollam, manam mayman kachakunchu."
       },
       demo: {
-        intro: { title: "AgroIA-ta pruebay chakraykipi kachkaq hina" },
-        connection: { caption: "Demopa celularnin", offline: "Mana señalniyuq", online: "Señalniyuq" },
+        modulesLabel: "Demopa partenkuna",
+        intro: {
+          title: "AgroIA-ta pruebay chakraykipi kachkaq hina",
+          text: "Ejemplo fotota hurquy, qhawarichiy, diagnosticota waqaychay, willakuykunata qhaway, hampiytapas qillqay. Llapanmi navegadorniykipi kan: qhawariyqa <strong>simulasqam</strong>, willakuykunataq chinkan paginata kutichiptiyki."
+        },
+        connection: {
+          caption: "Demopa celularnin", offline: "Mana señalniyuq", online: "Señalniyuq",
+          queueEmpty: "Manam imapas kachanapaq suyachkanchu.",
+          queueOne: "1 willakuy suyachkan, señal kutimuptin kachakunqa.",
+          queueMany: "{count} willakuykuna suyachkan, señal kutimuptin kachakunqa.",
+          backOnlineSent: "Señal kutimunña: {count} willakuy(kuna) kooperativaykiman, técnicoykimanpas kachakurqan.",
+          backOnline: "Señal kutimunña.",
+          wentOffline: "Mana señalniyuq: AgroIA celularpi llamkachkanpuni."
+        },
         tabs: { diagnosis: "1. Qhawariy", history: "2. Historial", alerts: "3. Willakuykuna, mapa", treatment: "4. Hampiy", cooperative: "5. Kooperativa" },
-        steps: { crop: "1 Chakra", camera: "2 Cámara", photo: "3 Foto", analysis: "4 Qhawariy", result: "5 Kutichiy" },
-        crop: { question: "Mayqin chakratam qhawanki?" },
-        camera: { title: "Cámarapaq permiso", allow: "Cámarata saqiy", deny: "Manaraq" },
-        photo: { title: "Fotota hurquy utaq akllay" },
-        viewer: { title: "Rikuna", empty: "Fotota akllay kaypi rikunaykipaq.", analyze: "Celularpi qhawariy", retake: "Fotota kutipay" },
-        result: { title: "Diagnosticoq kutichiynin", plot: "Chakra", save: "Historialpi waqaychay", whatNow: "Kunan imatam rurasaq?", listen: "Uyariy" },
-        history: { synced: "Tupachisqa", pending: "Suyachkan", sync: "Tupachiy", syncNow: "Kunan tupachiy" },
-        alerts: { title: "Willakuykuna", sent: "Kachasqa", queued: "Suyachkan" },
-        map: { title: "Chakrapa mapan" },
-        treatment: { title: "Hampiy", requestSupport: "Técnicota yanapayta mañakuy" },
-        chat: { send: "Kachay", you: "Qam", technician: "Chakra técnico" }
+        steps: { label: "Diagnosticoq puriynin", crop: "1 Chakra", camera: "2 Cámara", photo: "3 Foto", analysis: "4 Qhawariy", result: "5 Kutichiy" },
+        crop: {
+          question: "Mayqin chakratam qhawanki?",
+          hint: "Qhawariyqa akllasqayki chakrapa modelonwan ruwakun.",
+          selected: "Chakra: {crop}"
+        },
+        camera: {
+          title: "Cámarata saqiy", allow: "Cámarata saqiy", deny: "Manaraq",
+          text: "AgroIA cámarataqa rapikunata, rurukunatapas fotografiaypaqllam llamkachin. Fotoqa celularniykipim qipan.",
+          notEnabled: "Cámaraqa manaraq saqisqachu.",
+          enabled: "Cámara saqisqañam. Kunanqa ejemplo fotota hurquyta atinkiña.",
+          denied: "Mana cámara saqisqa. Galeriaykimanta fotota churayta atinkipuni."
+        },
+        photo: {
+          title: "Fotota hurquy utaq akllay",
+          text: "Ejemplo fotota akllay utaq fotoykita churay. 4, 5 ejemplokunaqa yachaspa pantasqam kanku, yachachiykunata rikunaykipaq.",
+          samplesLabel: "Ejemplo fotokuna",
+          upload: "Utaq equipoykimanta fotota churay",
+          guideLabel: "Allin fotopaq yachachiykuna",
+          guideFraming: "Encuadre: rapi utaq ruru llapan cuadrota huntachin.",
+          guideFocus: "Enfoque: fotoqa sut'im rikukun.",
+          guideLight: "K'anchay: mana sinchi llantuwan, mana inti k'anchaywan.",
+          allowCameraFirst: "Ñawpaqta cámarata saqiy, utaq equipoykimanta fotota churay.",
+          notAnImage: "Kay archivoqa manam fotochu. Fotota akllay.",
+          blurry: "Fotoqa kuyurisqam lluqsirqan. Iskay makiykiwan celularta hapiy, pantallata llamiy enfocanapaq, fototataq kutipay.",
+          tooDark: "Pisi k'anchaymi kan. P'unchaw k'anchaypi sayay, rapi hawapi mana llantuwan, fototataq kutipay.",
+          cropMismatch: "Kay fotoqa {photoCrop} hina rikukun, ichaqa {selectedCrop} akllarqanki. Chakrata tikray utaq huk fotota hurquy.",
+          sampleAlt: "Ejemplo foto: {name}",
+          uploadedAlt: "Llamkachiqpa churasqan foto",
+          ownPhoto: "Kikiypa fotoy"
+        },
+        samples: {
+          frostyPodRot: "Moniliasis", blackPod: "Mazorca negra", coffeeRust: "Kafepa royan",
+          blurry: "Kuyurisqa foto", dark: "Llantupi foto", doubtful: "Iskayrayana rapi"
+        },
+        viewer: {
+          title: "Rikuna", empty: "Fotota akllay kaypi rikunaykipaq.", analyze: "Celularpi qhawariy", retake: "Fotota kutipay",
+          analyzing: "Celularpi qhawarichkan… {percent} %",
+          simulationNote: "Simulasqa: kutichiyqa akllasqayki fotomantam. Manam internetta llamkachinchu."
+        },
+        result: {
+          title: "Diagnosticoq kutichiynin", plot: "Chakra", save: "Historialpi waqaychay", whatNow: "Kunan imatam rurasaq?", listen: "Uyariy",
+          inconclusiveChip: "? Mana sut'i kutichiy",
+          inconclusiveTitle: "Manam unquyta chiqaqchayta atikunchu",
+          inconclusiveText: "Confianzaqa pisillam. Aswan allin k'anchaywan fotota kutipay, utaq manaraq imatapas ruraspa técnicoykita tapuy.",
+          severityChip: "{severity} unquy",
+          adviceCritical: "Kunanpuni hampiy. Mirachkanmi, huk sachakunamanpas ch'aqllikunmanmi.",
+          adviceModerate: "Kay semanapi hampiy. Qayllanpi sachakunatapas qhaway.",
+          adviceMild: "Sapa semana qhaway. Manejo integradota ruray.",
+          confidenceQuestion: "Hayk'a chiqaqmi kay kutichiy?",
+          confidence: "Confianza: {percent} %",
+          confidenceLow: " (60 %-manta pisi: mana sut'i kutichiy).",
+          confidenceHigh: " (hatun).",
+          confidenceMedium: " (chawpi).",
+          gps: "Maypi kasqayta churay (GPS)",
+          gpsOn: "Ejemplo maypi kasqan diagnosticoman churasqa (-6.5100, -76.3700).",
+          gpsOff: "Mana GPS: diagnosticoqa mana coordenadakunawan waqaychakunqa. Llamkayniykita qatipayta atinkim.",
+          alreadySaved: "Kay diagnosticoqa historialpiñam kachkan.",
+          savedSynced: "Celularpa historialninpi waqaychasqa, tupachisqataq.",
+          savedPending: "Celularpa historialninpi waqaychasqa (tupachinanpaq suyachkan).",
+          alertSent: " Kooperativaykiman, técnicoykimanpas willakurqanña.",
+          alertQueued: " Willakuyqa señal kanankama suyachkan.",
+          savedToast: "Diagnóstico waqaychasqa",
+          speechUnsupported: "Navegadorniykiqa manam kunkawan ñawinchayta atinchu."
+        },
+        history: {
+          synced: "Tupachisqa", pending: "Suyachkan", sync: "Tupachiy", syncNow: "Kunan tupachiy",
+          filterTitle: "Qhawariykunata akllay",
+          order: "Ordenay",
+          newestFirst: "Musuqkuna ñawpaqta",
+          oldestFirst: "Mawk'akuna ñawpaqta",
+          listLabel: "Waqaychasqa qhawariykuna",
+          emptyNone: "Manaraq qhawariykuna kanchu. Diagnosticota ruray, waqaychaytaq.",
+          emptyFiltered: "Manam mayqin qhawariypas filtrokunawan tupanchu.",
+          detailTitle: "Qhawariypa sut'inchaynin",
+          detailEmpty: "Listamanta huk qhawariyta akllay fotonta, willakuyninkunatapas rikunaykipaq.",
+          photoAlt: "{date} p'unchawpa qhawariynin foto",
+          date: "P'unchaw",
+          severity: "Unquypa sinchi kaynin",
+          confidence: "Confianza",
+          location: "Maypi",
+          noGps: "Mana GPS",
+          sampleCoordinates: "Ejemplo coordenadakuna ({x}, {y})",
+          notes: "Qhawariypa willakuyninkuna",
+          exampleNote: "Ejemplo qhawariy.",
+          notesEditable: "Qhawariy manaraq tupachisqa kachkaptinqa willakuyta allichayta atinkim.",
+          notesLocked: "Tupachisqañam: willakuyqa manañam allichakuyta atinchu.",
+          saveNote: "Willakuyta waqaychay",
+          noteSaved: "Willakuy waqaychasqa",
+          controlActions: "Hark'anapaq ruraykuna",
+          noActions: "Manaraq ima ruraytapas qillqarqankichu.",
+          appliedAction: "Rurasqa",
+          appliedActionPlaceholder: "Ej.: Unqusqa rurukunata hurqurqani",
+          logAction: "Rurayta qillqay",
+          actionError: "Ruraykita pisi rimaykunallapi willay.",
+          actionLogged: "Ruray qhawariypi qillqasqa",
+          statusDone: "Rurasqa",
+          statusPending: "Suyachkan",
+          syncNone: "Manam expedientekuna suyachkanchu.",
+          syncPendingCount: "{count} expediente(kuna) tupachinanpaq suyachkan.",
+          syncOffline: "Mana señalniyuq: expedientekunaqa señal kutimuptin tupachikunqa.",
+          syncNoSignal: "Manaraq señal kanchu",
+          syncNothing: "Manam imapas suyachkarqanchu",
+          syncDone: "{count} expediente(kuna) kooperativawan tupachisqa"
+        },
+        alerts: {
+          title: "Willakuykuna", sent: "Kachasqa", queued: "Suyachkan",
+          whenTitle: "Hayk'aq willakunqa",
+          whenText: "Kooperativaykiman, técnicoykimanpas willakuy chayan huk diagnóstico kay nivelman utaq aswan hatunman chayaptin.",
+          minSeverity: "Aswan pisi sinchi kaynin",
+          minConfidence: "Aswan pisi confianza:",
+          thresholdSaved: "Umbral waqaychasqa: {severity} sinchi kayninmanta, {percent} % utaq aswan confianzawan willakunqa.",
+          sort: "Ordenay",
+          byRisk: "Riesgoman hina",
+          byDate: "P'unchawman hina",
+          listLabel: "Kunan willakuykuna",
+          empty: "Manam willakuykuna kanchu. Umbralta atipaq diagnosticota waqaychay.",
+          detailTitle: "Willakuypa sut'inchaynin",
+          detailEmpty: "Huk willakuyta akllay sut'inchayninta rikunaykipaq.",
+          onMap: "Mapapi ({x}, {y})",
+          action: "Ruray",
+          sendStatus: "Kachaypa kaynin",
+          reinspection: "Hukmanta qhawariy p'unchaw",
+          notScheduled: "Mana p'unchawniyuq",
+          actionCritical: "Kunanpuni hampiy, técnicomantaq willay.",
+          actionModerate: "Kay semanapi hampiy, hukmantataq qhaway.",
+          actionMild: "Qhawaykachay, manejo integradotataq ruray.",
+          schedule: "Hukmanta qhawariyta churay",
+          dateRequired: "Hukmanta qhawariypaq p'unchawta akllay.",
+          datePast: "P'unchawqa manam kunan p'unchawmanta ñawpaqchu kanman.",
+          scheduled: "Hukmanta qhawariy {date} p'unchawpaq churasqa. Agendaykipim qipan.",
+          evolutionTitle: "Unquypa puriynin",
+          evolutionLabel: "Unquypa mirayninpa puriynin",
+          evolutionSingle: "Huk qhawariyllam kan: iskaymi munakun puriyninta rikunapaq.",
+          evolutionWorse: "Unquyqa mirachkan: ñawpaq qhawariymanta aswan sinchiñam.",
+          evolutionSame: "Unquyqa kikillanmi: sinchi kayninqa manam tikrakunchu.",
+          evolutionBetter: "Unquyqa pisiyachkan: sinchi kayninqa uraqarqan.",
+          evolutionBar: "{date}: {severity} unquy"
+        },
+        map: {
+          title: "Chakrapa mapan",
+          modeLabel: "Mapapa laya",
+          pins: "Unquy kaqkuna",
+          heat: "Calor mapa",
+          label: "Chakrapa mapan tarisqa unquykunawan",
+          boundary: "Chakrapa linderon",
+          legendPins: "Sapa pinmi coordenadayuq qhawariy. Pinta llamiy willakuyninta rikunaykipaq.",
+          legendHeat: "Calor mapaqa aswan achka, aswan sinchi unquyniyuq k'itikunatam rikuchin.",
+          pinLabel: "{pest} unquy, {severity}",
+          noAlert: "Kay unquyqa mana willakuyniyuqmi: manam umbralta atiparqanchu."
+        },
+        treatment: {
+          title: "Hampiy", requestSupport: "Técnicota yanapayta mañakuy",
+          diagnosis: "Diagnóstico",
+          empty: "Diagnosticota waqaychay hampiyninta rikunaykipaq.",
+          priorityHigh: "Hatun prioridad: kunanpuni ruray, técnicoykimantaq willay.",
+          priorityMedium: "Chawpi prioridad: kay semanapi ruray.",
+          priorityLow: "Pisi prioridad: qhawaykachay, manejo integradotataq ruray.",
+          recommendation: "Yuyaychay",
+          ipmTitle: "Pisi unquypaq manejo integrado.",
+          ipmSuffix: "Chhaynapim mana necesitasqa agroquímicokunata pisiyachinki.",
+          stepByStep: "Sapa puriypi yachachiy",
+          dosage: "Dosis, hark'akuna p'achakunapas",
+          warningsTitle: "Cuidakunapaq willakuykuna",
+          logTitle: "Rurayta qillqay",
+          whatDidYouDo: "Imatam rurarqanki?",
+          actionPlaceholder: "Ej.: Patanpi sachakunaman fungicidata churarqani",
+          actionError: "Imatam rurarqanki willay, evidencia qipananpaq.",
+          defaultActionText: "AgroIA-q yuyaychasqan hampiy",
+          markPending: "Suyachkan nispa churay",
+          pendingSaved: "Suyachkan nispa churasqa. Paqarin agendaykipi yuyarichisqayki.",
+          doneSaved: "Ruray kunan p'unchawwan qillqasqa.",
+          statusTitle: "Hampiypa kaynin",
+          noTreatment: "Manaraq hampiyta qillqarqankichu.",
+          supportTitle: "Técnico yanapayta munankichu?",
+          supportCritical: "Kayqa sinchi unquymi: manaraq churaspa técnicota yanapayta mañakuy.",
+          supportDefault: "Mana sut'ita yachaspaqa, manaraq churaspa tapukuy.",
+          plans: {
+            frostyPodRot: {
+              recommendation: "Yuraq pulvuyuq rurukunata hurquy, manaraq esporulachkaptin p'ampaytaq; técnico chiqaqchaptinqa cobreyuq fungicidata churay.",
+              ipm: "Pisi unqusqa rurukunalla kaptinqa sapa semana hurquy, sachakunata k'utuy wayra puriananpaq, chakratataq llimphu waqaychay.",
+              steps: [
+                "Chakrata qhaway, yuraq pulvuyuq utaq manchayuq rurukunata riqsichiy.",
+                "Llimphu tijerawan k'utuy, chakramanta karupi p'ampaytaq.",
+                "Uray k'allmakunata k'utuy wayra, k'anchaypas yaykunanpaq.",
+                "Técnico chiqaqchaptinqa cobreyuq fungicidata wakichiy, churaytaq.",
+                "AgroIA-pi rurasqaykita qillqay, 7 p'unchawmantataq hukmanta qhaway."
+              ]
+            },
+            blackPod: {
+              recommendation: "Yana manchayuq rurukunata hurquy, yaku lluqsiyninta allinchay; técnico chiqaqchaptinqa unqusqa k'itipi cobreyuq fungicidata churay.",
+              ipm: "Pisi unquypiqa rurukunata hurquy, wayra puriyninta allinchay, ama nishu llantuta, nishu hump'utapas saqiychu.",
+              steps: [
+                "Mirachkaq yana manchayuq rurukunata riqsiy.",
+                "Hurquy, p'ampay utaq chakramanta hurquy.",
+                "Allpata pichay, sachapa qayllanpi yaku lluqsiyninta allinchay.",
+                "Técnico chiqaqchaptinqa cobreyuq fungicidata churay.",
+                "Rurasqaykita qillqay, 7 p'unchawmantataq hukmanta qhaway."
+              ]
+            },
+            coffeeRust: {
+              recommendation: "Nishu unqusqa rapikunata hurquy, llantuta allichay, paray pacha manaraq chayamuchkaptin cobreyuq fungicida churaytataq yuyaykuy.",
+              ipm: "Pisi unqusqa rapikunalla kaptinqa llantuta allichay, sachata mikhuchiy, sapa semanataq qhaway manaraq productokunata churaspa.",
+              steps: [
+                "Q'illu pulvuyuq rapikunapa ukhunta qhaway.",
+                "Nishu unqusqa rapikunata hurquy, chakramanta karupi wikch'uytaq.",
+                "Llantuta allichay hump'u pisiyananpaq.",
+                "Técnico chiqaqchaptinqa cobreyuq fungicidata churay.",
+                "Rurasqaykita qillqay, 7 p'unchawmantataq hukmanta qhaway."
+              ]
+            }
+          },
+          dosageItems: [
+            "Producto: chakraykipaq saqisqa cobreyuq fungicida. Etiquetapa dosisninta qatiy.",
+            "Demopa ejemplo valornin: 2 g producto sapa litro yakupaq. Técnicoykiwan chiqaqchay.",
+            "Hark'akuna p'achakuna: guantekuna, mascarilla, lentekuna, suni makiyuq p'achapas.",
+            "P'unchawpa chiri horankunapi churay, mana wayra kachkaptin."
+          ],
+          warningItems: [
+            "Ama churaychu qayllalla horakunapi paranqa chayqa.",
+            "Churachkaspaqa ama mikhuychu, ama ukyaychu; tukuspataq makiykita mayllakuy.",
+            "Productotaqa wawakunamanta, yaku pukyukunamantapas karupi waqaychay."
+          ]
+        },
+        chat: {
+          send: "Kachay", you: "Qam", technician: "Chakra técnico",
+          logLabel: "Técnicowan rimanakuy",
+          inputLabel: "Técnicopaq willakuy",
+          placeholder: "Willakuyniykita qillqay",
+          note: "Simulasqa chat: paginata kutichiptiyki chinkan.",
+          greeting: "Allillanchu, kooperativaykipa chakra técniconmi kani. Chakraykipi imatam rikunki, willaway.",
+          replyDosage: "Manaraq churaspa etiquetapi dosista chiqaqchay, guantekunata, mascarillatapas churakuy. Unqusqa k'itimanta huk fototachu kachamuwankiman?",
+          replyUrgent: "Yachanim, ñawpaqta qhawasaq. Chakraykiman watukamunaypaq rimanakusaq.",
+          replyDefault: "Chaskisqam. Diagnosticoykita qhawaspa pisi minutokunapi qillqamusqayki.",
+          queuedOffline: "Mana señalniyuq: willakuyqa señal kutimuptin kachakunqa."
+        },
+        coop: {
+          kpisLabel: "Kooperativapa indicadorninkuna",
+          activeMembers: "Llamkaq sociokuna",
+          monitoredPlots: "Qhawasqa chakrakuna",
+          receivedAlerts: "Demopi chaskisqa willakuykuna",
+          criticalMembers: "Sinchi unquyniyuq sociokuna",
+          reportTitle: "Huñusqa reporte",
+          tableCaption: "Kooperativapa sociokuna, chakrankunapa qhali kayninpas",
+          member: "Socio",
+          mainPest: "Hatun unquy",
+          cases: "Kaqkuna",
+          status: "Kaynin",
+          memberName: "Socio {code} · {place}",
+          plotItem: "Chakra {name} · {hectares} ha · {crop}",
+          noMatch: "Manam mayqin sociopas filtrokunawan tupanchu.",
+          summary: "{crop} · {season} watan · {cases} {pest} unquy.",
+          export: "Reporteta lluqsichiy (CSV)",
+          exported: "Reporte lluqsichisqa: {count} fila(kuna).",
+          csvHeader: "Socio,Chakra,Watan,Unquy,Kaqkuna,Sinchi kaynin",
+          csvFileName: "agroia-reporte.csv"
+        }
       }
     }
   };
