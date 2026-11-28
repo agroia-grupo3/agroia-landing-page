@@ -1,853 +1,991 @@
-// AgroIA - Demo interactiva del Landing Page (Sprint 2).
-// JavaScript basico: todo ocurre en memoria; al recargar la pagina se borra el estado.
-// El analisis de la imagen, las coordenadas, el envio de alertas y el chat son SIMULADOS.
+// AgroIA - Interactive demo of the landing page (Sprint 2).
+// Basic JavaScript: all state lives in memory and is cleared when the page reloads.
+// Image analysis, coordinates, alert delivery and the chat are SIMULATED.
+// Every visible text comes from i18n.js, so the demo works in Spanish, English and Quechua.
+(function () {
+  "use strict";
 
-var SEVERIDAD = {
-  3: { nombre: "Crítica", icono: "▲", clase: "sev-3" },
-  2: { nombre: "Moderada", icono: "◆", clase: "sev-2" },
-  1: { nombre: "Leve", icono: "●", clase: "sev-1" },
-  0: { nombre: "Saludable", icono: "✔", clase: "sev-0" }
-};
+  const t = function (key, params) { return window.i18n.t(key, params); };
+  const byId = function (id) { return document.getElementById(id); };
 
-var MUESTRAS = [
-  { id: 1, nombre: "Moniliasis", img: "assets/images/moniliasis.jpg", cultivo: "cacao", plaga: "Moniliasis", conf: 92, sev: 3, calidad: "ok", fx: "", caja: { x: 8, y: 14, w: 80, h: 70 } },
-  { id: 2, nombre: "Mazorca negra", img: "assets/images/mazorca-negra.jpg", cultivo: "cacao", plaga: "Mazorca negra", conf: 84, sev: 2, calidad: "ok", fx: "", caja: { x: 14, y: 18, w: 66, h: 62 } },
-  { id: 3, nombre: "Roya del café", img: "assets/images/roya.jpg", cultivo: "cafe", plaga: "Roya del café", conf: 78, sev: 1, calidad: "ok", fx: "", caja: { x: 20, y: 20, w: 58, h: 60 } },
-  { id: 4, nombre: "Foto movida", img: "assets/images/hero.jpg", cultivo: "cacao", plaga: "Moniliasis", conf: 0, sev: 0, calidad: "blur", fx: "fx-blur", caja: null },
-  { id: 5, nombre: "Foto en sombra", img: "assets/images/roya.jpg", cultivo: "cafe", plaga: "Roya del café", conf: 0, sev: 0, calidad: "dark", fx: "fx-dark", caja: null },
-  { id: 6, nombre: "Hoja dudosa", img: "assets/images/mazorca-negra.jpg", cultivo: "cacao", plaga: "Mazorca negra", conf: 46, sev: 1, calidad: "ok", fx: "fx-gray", caja: { x: 25, y: 25, w: 50, h: 50 } }
-];
+  const INCONCLUSIVE_CONFIDENCE = 60;
+  const HIGH_CONFIDENCE = 85;
 
-var TRATAMIENTO = {
-  "Moniliasis": {
-    recomendacion: "Retira y entierra las mazorcas con polvo blanco antes de que esporulen y aplica un fungicida a base de cobre si el técnico lo confirma.",
-    mip: "Con pocas mazorcas afectadas basta con retirarlas cada semana, podar para que circule el aire y mantener limpio el cultivo.",
-    pasos: ["Revisa la parcela y marca las mazorcas con polvo blanco o manchas.", "Córtalas con tijera limpia y entiérralas lejos del cultivo.", "Poda ramas bajas para que entre aire y luz.", "Si el técnico lo confirma, prepara y aplica el fungicida a base de cobre.", "Registra la acción en AgroIA y vuelve a revisar en 7 días."]
-  },
-  "Mazorca negra": {
-    recomendacion: "Retira las mazorcas con manchas oscuras, mejora el drenaje y aplica fungicida a base de cobre en la zona afectada si el técnico lo confirma.",
-    mip: "En casos leves retira las mazorcas, mejora la ventilación y evita el exceso de sombra y de humedad.",
-    pasos: ["Identifica las mazorcas con manchas oscuras que avanzan.", "Retíralas y entiérralas o sácalas del lote.", "Despeja el suelo y mejora el drenaje cerca del tronco.", "Si el técnico lo confirma, aplica el fungicida a base de cobre.", "Registra la acción y repite la inspección en 7 días."]
-  },
-  "Roya del café": {
-    recomendacion: "Retira las hojas muy afectadas, regula la sombra y planifica una aplicación de fungicida a base de cobre antes de la época de lluvias.",
-    mip: "Con pocas hojas afectadas conviene regular la sombra, nutrir la planta y vigilar cada semana antes de aplicar productos.",
-    pasos: ["Revisa el envés de las hojas con polvo anaranjado.", "Retira las hojas muy afectadas y deséchalas fuera del lote.", "Regula la sombra para bajar la humedad.", "Si el técnico lo confirma, aplica el fungicida a base de cobre.", "Registra la acción y vuelve a revisar en 7 días."]
-  }
-};
+  const SEVERITY = {
+    3: { key: "critical", icon: "▲", className: "sev-3" },
+    2: { key: "moderate", icon: "◆", className: "sev-2" },
+    1: { key: "mild", icon: "●", className: "sev-1" },
+    0: { key: "healthy", icon: "✔", className: "sev-0" }
+  };
 
-var DOSIS = [
-  "Producto: fungicida a base de cobre autorizado para tu cultivo. Sigue la dosis de la etiqueta.",
-  "Valor de ejemplo de la demostración: 2 g de producto por litro de agua. Confírmalo con tu técnico.",
-  "Equipo de protección: guantes, mascarilla, lentes y ropa de manga larga.",
-  "Aplica en las horas frescas del día y sin viento."
-];
+  const IMAGES = {
+    frostyPodRot: "assets/images/frosty-pod-rot.jpg",
+    blackPod: "assets/images/black-pod-rot.jpg",
+    coffeeRust: "assets/images/coffee-leaf-rust.jpg",
+    hero: "assets/images/hero.jpg"
+  };
 
-var ADVERTENCIAS = [
-  "No apliques si va a llover en las próximas horas.",
-  "No comas ni bebas durante la aplicación y lávate las manos al terminar.",
-  "Guarda el producto fuera del alcance de niños y lejos de fuentes de agua."
-];
-
-var SOCIOS = [
-  { nombre: "Socio 001 · Ledoy", cultivo: "cacao", campana: "2026", plaga: "Moniliasis", casos: 6, sev: 3, parcelas: ["Parcela A · 4 ha · cacao", "Parcela B · 2 ha · cacao"] },
-  { nombre: "Socio 002 · Ledoy", cultivo: "cacao", campana: "2026", plaga: "Mazorca negra", casos: 3, sev: 2, parcelas: ["Parcela A · 3 ha · cacao"] },
-  { nombre: "Socio 003 · Mariscal Cáceres", cultivo: "cafe", campana: "2026", plaga: "Roya del café", casos: 4, sev: 2, parcelas: ["Parcela A · 5 ha · café"] },
-  { nombre: "Socio 004 · Mariscal Cáceres", cultivo: "cafe", campana: "2025", plaga: "Roya del café", casos: 2, sev: 1, parcelas: ["Parcela A · 2 ha · café", "Parcela B · 1 ha · café"] },
-  { nombre: "Socio 005 · Ledoy", cultivo: "cacao", campana: "2025", plaga: "Moniliasis", casos: 5, sev: 3, parcelas: ["Parcela A · 6 ha · cacao"] },
-  { nombre: "Socio 006 · Ledoy", cultivo: "cacao", campana: "2026", plaga: "Mazorca negra", casos: 1, sev: 1, parcelas: ["Parcela A · 2 ha · cacao"] },
-  { nombre: "Socio 007 · Mariscal Cáceres", cultivo: "cafe", campana: "2026", plaga: "Roya del café", casos: 7, sev: 3, parcelas: ["Parcela A · 3 ha · café", "Parcela B · 3 ha · café"] },
-  { nombre: "Socio 008 · Ledoy", cultivo: "cacao", campana: "2025", plaga: "Moniliasis", casos: 0, sev: 0, parcelas: ["Parcela A · 2 ha · cacao"] }
-];
-
-var estado = {
-  cultivo: "cacao", camara: false, muestra: null, archivoUrl: null, resultado: null, guardado: false,
-  online: false, gps: true, historial: [], alertas: [], umbralSev: 2, umbralConf: 60, seq: 0,
-  selHist: null, selAlerta: null, tratId: null, chatPend: [], chatAbierto: false
-};
-
-function $(id) { return document.getElementById(id); }
-function dia(offset) { var d = new Date(); d.setDate(d.getDate() + offset); return d; }
-function fmt(d) { return d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric" }); }
-function nombreCultivo(c) { return c === "cafe" ? "Café" : "Cacao"; }
-function chipSev(sev) { var s = SEVERIDAD[sev]; return '<span class="severity ' + s.clase + '">' + s.icono + " " + s.nombre + "</span>"; }
-
-var toastTimer = null;
-function aviso(texto) {
-  var t = $("toast");
-  t.textContent = texto;
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
-}
-
-// ---------- datos de ejemplo precargados (seguimiento de la parcela 1) ----------
-function cargarEjemplos() {
-  var base = [
-    { dias: -14, plaga: "Moniliasis", cultivo: "cacao", sev: 1, conf: 82, x: 30, y: 38, img: "assets/images/moniliasis.jpg", parcela: "Parcela 1 · Lote 2" },
-    { dias: -7, plaga: "Moniliasis", cultivo: "cacao", sev: 2, conf: 86, x: 34, y: 42, img: "assets/images/moniliasis.jpg", parcela: "Parcela 1 · Lote 2" },
-    { dias: -3, plaga: "Roya del café", cultivo: "cafe", sev: 2, conf: 79, x: 72, y: 64, img: "assets/images/roya.jpg", parcela: "Parcela 3 · Lote 4" }
+  const SAMPLES = [
+    { id: 1, nameKey: "frostyPodRot", image: IMAGES.frostyPodRot, crop: "cocoa", pest: "frostyPodRot", confidence: 92, severity: 3, quality: "ok", effect: "", box: { x: 8, y: 14, w: 80, h: 70 } },
+    { id: 2, nameKey: "blackPod", image: IMAGES.blackPod, crop: "cocoa", pest: "blackPod", confidence: 84, severity: 2, quality: "ok", effect: "", box: { x: 14, y: 18, w: 66, h: 62 } },
+    { id: 3, nameKey: "coffeeRust", image: IMAGES.coffeeRust, crop: "coffee", pest: "coffeeRust", confidence: 78, severity: 1, quality: "ok", effect: "", box: { x: 20, y: 20, w: 58, h: 60 } },
+    { id: 4, nameKey: "blurry", image: IMAGES.hero, crop: "cocoa", pest: "frostyPodRot", confidence: 0, severity: 0, quality: "blur", effect: "fx-blur", box: null },
+    { id: 5, nameKey: "dark", image: IMAGES.coffeeRust, crop: "coffee", pest: "coffeeRust", confidence: 0, severity: 0, quality: "dark", effect: "fx-dark", box: null },
+    { id: 6, nameKey: "doubtful", image: IMAGES.blackPod, crop: "cocoa", pest: "blackPod", confidence: 46, severity: 1, quality: "ok", effect: "fx-gray", box: { x: 25, y: 25, w: 50, h: 50 } }
   ];
-  for (var i = 0; i < base.length; i++) {
-    var b = base[i];
-    var insp = {
-      id: ++estado.seq, fecha: dia(b.dias), cultivo: b.cultivo, plaga: b.plaga, conf: b.conf, sev: b.sev,
-      parcela: b.parcela, x: b.x, y: b.y, img: b.img, fx: "", notas: "Inspección de ejemplo.", acciones: [],
-      sync: "sync", campana: "2026", ejemplo: true
-    };
-    estado.historial.push(insp);
-    if (insp.sev >= 2) { crearAlerta(insp, true); }
-  }
-}
 
-// ---------- pestañas ----------
-function activarPestañas() {
-  var tabs = document.querySelectorAll(".tab");
-  function mostrar(tab) {
-    for (var i = 0; i < tabs.length; i++) {
-      var activo = tabs[i] === tab;
-      tabs[i].setAttribute("aria-selected", activo ? "true" : "false");
-      tabs[i].tabIndex = activo ? 0 : -1;
-      $(tabs[i].getAttribute("aria-controls")).hidden = !activo;
-    }
-    tab.focus();
-    refrescar();
+  const MEMBERS = [
+    { code: "001", place: "Ledoy", crop: "cocoa", season: "2026", pest: "frostyPodRot", cases: 6, severity: 3, plots: [{ name: "A", hectares: 4 }, { name: "B", hectares: 2 }] },
+    { code: "002", place: "Ledoy", crop: "cocoa", season: "2026", pest: "blackPod", cases: 3, severity: 2, plots: [{ name: "A", hectares: 3 }] },
+    { code: "003", place: "Mariscal Cáceres", crop: "coffee", season: "2026", pest: "coffeeRust", cases: 4, severity: 2, plots: [{ name: "A", hectares: 5 }] },
+    { code: "004", place: "Mariscal Cáceres", crop: "coffee", season: "2025", pest: "coffeeRust", cases: 2, severity: 1, plots: [{ name: "A", hectares: 2 }, { name: "B", hectares: 1 }] },
+    { code: "005", place: "Ledoy", crop: "cocoa", season: "2025", pest: "frostyPodRot", cases: 5, severity: 3, plots: [{ name: "A", hectares: 6 }] },
+    { code: "006", place: "Ledoy", crop: "cocoa", season: "2026", pest: "blackPod", cases: 1, severity: 1, plots: [{ name: "A", hectares: 2 }] },
+    { code: "007", place: "Mariscal Cáceres", crop: "coffee", season: "2026", pest: "coffeeRust", cases: 7, severity: 3, plots: [{ name: "A", hectares: 3 }, { name: "B", hectares: 3 }] },
+    { code: "008", place: "Ledoy", crop: "cocoa", season: "2025", pest: "frostyPodRot", cases: 0, severity: 0, plots: [{ name: "A", hectares: 2 }] }
+  ];
+
+  const state = {
+    crop: "cocoa", cameraAllowed: false, sample: null, result: null, isSaved: false,
+    isOnline: false, inspections: [], alerts: [], thresholdSeverity: 2, thresholdConfidence: 60, sequence: 0,
+    selectedInspectionId: null, selectedAlertId: null, treatmentInspectionId: null, pendingChat: [], isChatOpen: false
+  };
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- helpers ----------
+  function daysFromToday(offset) { const date = new Date(); date.setDate(date.getDate() + offset); return date; }
+  function formatDate(date) { return window.i18n.formatDate(date); }
+  function cropName(crop) { return t("crops." + crop); }
+  function pestName(pest) { return t("pests." + pest); }
+  function plotName(plot) { return t("plots." + plot); }
+  function severityName(severity) { return severity < 0 ? t("severity.inconclusive") : t("severity." + SEVERITY[severity].key); }
+  function capitalize(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
+  function setMessage(id, parts) { window.i18n.setMessage(byId(id), parts); }
+  function scrollIntoViewIfNeeded(element) { element.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "nearest" }); }
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char];
+    });
   }
-  for (var i = 0; i < tabs.length; i++) {
-    (function (indice) {
-      tabs[indice].addEventListener("click", function () { mostrar(tabs[indice]); });
-      tabs[indice].addEventListener("keydown", function (e) {
-        var n = -1;
-        if (e.key === "ArrowRight") { n = (indice + 1) % tabs.length; }
-        if (e.key === "ArrowLeft") { n = (indice - 1 + tabs.length) % tabs.length; }
-        if (n >= 0) { e.preventDefault(); mostrar(tabs[n]); }
+
+  function severityChipHtml(severity) {
+    const level = SEVERITY[severity];
+    return "<span class=\"severity " + level.className + "\"><span aria-hidden=\"true\">" + level.icon + "</span> " + escapeHtml(severityName(severity)) + "</span>";
+  }
+
+  function fillList(listId, items, emptyText) {
+    const list = byId(listId);
+    list.innerHTML = "";
+    if (items.length === 0 && emptyText) { items = [emptyText]; }
+    items.forEach(function (text) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      list.appendChild(item);
+    });
+  }
+
+  function definitionListHtml(rows) {
+    return rows.map(function (row) { return "<dt>" + escapeHtml(row[0]) + "</dt><dd>" + row[1] + "</dd>"; }).join("");
+  }
+
+  let toastTimer = null;
+  function showToast(text) {
+    const toast = byId("toast");
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+  }
+
+  // ---------- sample data (follow-up of plot 1) ----------
+  function loadExampleInspections() {
+    const examples = [
+      { days: -14, pest: "frostyPodRot", crop: "cocoa", severity: 1, confidence: 82, x: 30, y: 38, image: IMAGES.frostyPodRot, plot: "plot1" },
+      { days: -7, pest: "frostyPodRot", crop: "cocoa", severity: 2, confidence: 86, x: 34, y: 42, image: IMAGES.frostyPodRot, plot: "plot1" },
+      { days: -3, pest: "coffeeRust", crop: "coffee", severity: 2, confidence: 79, x: 72, y: 64, image: IMAGES.coffeeRust, plot: "plot3" }
+    ];
+    examples.forEach(function (example) {
+      const inspection = {
+        id: ++state.sequence, date: daysFromToday(example.days), crop: example.crop, pest: example.pest,
+        confidence: example.confidence, severity: example.severity, plot: example.plot, x: example.x, y: example.y,
+        image: example.image, effect: "", notes: null, actions: [], syncStatus: "synced", season: "2026", isExample: true
+      };
+      state.inspections.push(inspection);
+      if (inspection.severity >= 2) { createAlert(inspection, true); }
+    });
+  }
+
+  // ---------- tabs (ARIA tabs pattern: arrows, Home and End) ----------
+  function setupTabs() {
+    const tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+    function showTab(tab, moveFocus) {
+      tabs.forEach(function (other) {
+        const isActive = other === tab;
+        other.setAttribute("aria-selected", isActive ? "true" : "false");
+        other.tabIndex = isActive ? 0 : -1;
+        byId(other.getAttribute("aria-controls")).hidden = !isActive;
       });
-    })(i);
-  }
-  window.irAPestaña = function (id) { mostrar($(id)); };
-}
-
-function refrescar() {
-  pintarHistorial();
-  pintarDetalle();
-  pintarAlertas();
-  pintarMapa();
-  pintarDetalleAlerta();
-  pintarSelectorTratamiento();
-  pintarTratamiento();
-  pintarCooperativa();
-  pintarCola();
-}
-
-// ---------- conexion (US17, US21, US42) ----------
-function pintarCola() {
-  var pend = 0;
-  for (var i = 0; i < estado.alertas.length; i++) { if (estado.alertas[i].envio === "En cola") { pend++; } }
-  $("txt-cola").textContent = pend === 0 ? "Sin envíos pendientes." : pend + (pend === 1 ? " alerta en cola, se enviará al volver la señal." : " alertas en cola, se enviarán al volver la señal.");
-}
-
-function activarConexion() {
-  $("btn-conexion").addEventListener("click", function () {
-    estado.online = !estado.online;
-    this.setAttribute("aria-checked", estado.online ? "true" : "false");
-    $("txt-conexion").textContent = estado.online ? "Con conexión" : "Sin conexión";
-    if (estado.online) {
-      var enviadas = 0;
-      for (var i = 0; i < estado.alertas.length; i++) {
-        if (estado.alertas[i].envio === "En cola") { estado.alertas[i].envio = "Enviada"; enviadas++; }
-      }
-      if (enviadas > 0) { aviso("Volvió la señal: se enviaron " + enviadas + " alerta(s) a tu cooperativa y a tu técnico."); }
-      else { aviso("Volvió la señal."); }
-      vaciarChat();
-    } else {
-      aviso("Sin conexión: AgroIA sigue funcionando en el celular.");
+      if (moveFocus) { tab.focus(); }
+      renderAll();
     }
-    refrescar();
-  });
-}
-
-// ---------- 1. DIAGNOSTICO ----------
-function setPaso(n) {
-  var chips = document.querySelectorAll(".step-chip");
-  for (var i = 0; i < chips.length; i++) {
-    var p = Number(chips[i].getAttribute("data-step"));
-    chips[i].classList.toggle("is-current", p === n);
-    chips[i].classList.toggle("is-done", p < n);
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { showTab(tab, true); });
+      tab.addEventListener("keydown", function (event) {
+        let next = -1;
+        if (event.key === "ArrowRight") { next = (index + 1) % tabs.length; }
+        if (event.key === "ArrowLeft") { next = (index - 1 + tabs.length) % tabs.length; }
+        if (event.key === "Home") { next = 0; }
+        if (event.key === "End") { next = tabs.length - 1; }
+        if (next >= 0) { event.preventDefault(); showTab(tabs[next], true); }
+      });
+    });
+    return function goToTab(id) { showTab(byId(id), true); };
   }
-}
 
-function pintarMuestras() {
-  var cont = $("muestras");
-  cont.innerHTML = "";
-  for (var i = 0; i < MUESTRAS.length; i++) {
-    var m = MUESTRAS[i];
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "sample";
-    b.setAttribute("aria-pressed", "false");
-    b.setAttribute("data-id", m.id);
-    b.innerHTML = '<img class="' + m.fx + '" src="' + m.img + '" alt="">' + m.id + " " + m.nombre;
-    b.addEventListener("click", function () {
-      if (!estado.camara) {
-        $("msg-foto").textContent = "Primero permite la cámara, o sube una foto de tu equipo.";
+  function renderAll() {
+    renderHistory();
+    renderInspectionDetail();
+    renderAlerts();
+    renderMap();
+    renderAlertDetail();
+    renderTreatmentSelector();
+    renderTreatment();
+    renderCooperative();
+    renderQueue();
+  }
+
+  // ---------- connection (US17, US21, US42) ----------
+  function renderQueue() {
+    let queued = 0;
+    state.alerts.forEach(function (alert) { if (alert.delivery === "queued") { queued++; } });
+    if (queued === 0) { setMessage("queue-text", "demo.connection.queueEmpty"); }
+    else if (queued === 1) { setMessage("queue-text", "demo.connection.queueOne"); }
+    else { setMessage("queue-text", { key: "demo.connection.queueMany", params: { count: queued } }); }
+    byId("connection-text").setAttribute("data-i18n", state.isOnline ? "demo.connection.online" : "demo.connection.offline");
+    byId("connection-text").textContent = t(state.isOnline ? "demo.connection.online" : "demo.connection.offline");
+  }
+
+  function setupConnection() {
+    byId("connection-btn").addEventListener("click", function () {
+      state.isOnline = !state.isOnline;
+      this.setAttribute("aria-checked", state.isOnline ? "true" : "false");
+      if (state.isOnline) {
+        let sent = 0;
+        state.alerts.forEach(function (alert) { if (alert.delivery === "queued") { alert.delivery = "sent"; sent++; } });
+        showToast(sent > 0 ? t("demo.connection.backOnlineSent", { count: sent }) : t("demo.connection.backOnline"));
+        flushPendingChat();
+      } else {
+        showToast(t("demo.connection.wentOffline"));
+      }
+      renderAll();
+    });
+  }
+
+  // ---------- 1. DIAGNOSIS ----------
+  function setStep(step) {
+    document.querySelectorAll(".step-chip").forEach(function (chip) {
+      const chipStep = Number(chip.getAttribute("data-step"));
+      chip.classList.toggle("is-current", chipStep === step);
+      chip.classList.toggle("is-done", chipStep < step);
+      if (chipStep === step) { chip.setAttribute("aria-current", "step"); } else { chip.removeAttribute("aria-current"); }
+    });
+  }
+
+  function renderSamples() {
+    const container = byId("sample-grid");
+    container.innerHTML = "";
+    SAMPLES.forEach(function (sample) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sample";
+      button.setAttribute("aria-pressed", state.sample && state.sample.id === sample.id ? "true" : "false");
+      button.setAttribute("data-id", sample.id);
+      button.innerHTML = "<img class=\"" + sample.effect + "\" src=\"" + sample.image + "\" alt=\"\">" + sample.id + " " + escapeHtml(t("demo.samples." + sample.nameKey));
+      button.addEventListener("click", function () {
+        if (!state.cameraAllowed) {
+          setMessage("photo-msg", "demo.photo.allowCameraFirst");
+          return;
+        }
+        selectSample(sample.id);
+      });
+      container.appendChild(button);
+    });
+  }
+
+  function markPhotoGuide(framing, focus, light) {
+    const values = { framing: framing, focus: focus, light: light };
+    document.querySelectorAll("#photo-guide li").forEach(function (item) {
+      const value = values[item.getAttribute("data-guide")];
+      item.className = value === null ? "" : (value ? "ok" : "bad");
+    });
+  }
+
+  function showPhoto(source, effect, altParts) {
+    const image = byId("viewer-image");
+    image.src = source;
+    image.removeAttribute("data-i18n-message");
+    image.alt = t(altParts.key, altParts.params);
+    image.className = effect || "";
+    image.hidden = false;
+    byId("viewer-empty").hidden = true;
+    byId("bbox").hidden = true;
+    byId("result-card").hidden = true;
+    state.result = null;
+    state.isSaved = false;
+  }
+
+  function selectSample(id) {
+    const sample = SAMPLES.filter(function (item) { return item.id === id; })[0];
+    state.sample = sample;
+    document.querySelectorAll(".sample").forEach(function (button) {
+      button.setAttribute("aria-pressed", Number(button.getAttribute("data-id")) === id ? "true" : "false");
+    });
+    showPhoto(sample.image, sample.effect, { key: "demo.photo.sampleAlt", params: { name: { key: "demo.samples." + sample.nameKey } } });
+    checkPhotoQuality(sample.quality);
+  }
+
+  function checkPhotoQuality(quality) {
+    const analyzeButton = byId("analyze-btn");
+    byId("retake-btn").hidden = true;
+    if (quality === "blur" || quality === "dark") {
+      markPhotoGuide(true, quality !== "blur", quality !== "dark");
+      setMessage("photo-msg", quality === "blur" ? "demo.photo.blurry" : "demo.photo.tooDark");
+      analyzeButton.disabled = true;
+      byId("retake-btn").hidden = false;
+      return;
+    }
+    markPhotoGuide(true, true, true);
+    setMessage("photo-msg", null);
+    analyzeButton.disabled = false;
+    setStep(3);
+  }
+
+  function retakePhoto() {
+    state.sample = null;
+    state.result = null;
+    byId("viewer-image").hidden = true;
+    byId("viewer-empty").hidden = false;
+    byId("bbox").hidden = true;
+    byId("result-card").hidden = true;
+    byId("analyze-btn").disabled = true;
+    byId("retake-btn").hidden = true;
+    setMessage("photo-msg", null);
+    markPhotoGuide(null, null, null);
+    document.querySelectorAll(".sample").forEach(function (button) { button.setAttribute("aria-pressed", "false"); });
+    byId("photo-file").value = "";
+    setStep(3);
+  }
+
+  function setupPhoto() {
+    byId("photo-file").addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) { return; }
+      if (file.type.indexOf("image/") !== 0) { setMessage("photo-msg", "demo.photo.notAnImage"); return; }
+      const fileUrl = URL.createObjectURL(file);
+      // Simulation: the result depends on the file size and the selected crop.
+      const candidates = SAMPLES.filter(function (sample) {
+        return sample.crop === state.crop && sample.quality === "ok" && sample.confidence >= INCONCLUSIVE_CONFIDENCE;
+      });
+      const base = candidates[file.size % candidates.length];
+      state.sample = {
+        id: 0, nameKey: "ownPhoto", image: fileUrl, crop: base.crop, pest: base.pest, confidence: 70 + (file.size % 25),
+        severity: base.severity, quality: "ok", effect: "", box: base.box
+      };
+      showPhoto(fileUrl, "", { key: "demo.photo.uploadedAlt" });
+      checkPhotoQuality("ok");
+    });
+    byId("retake-btn").addEventListener("click", retakePhoto);
+  }
+
+  function setupCamera() {
+    setMessage("camera-msg", "demo.camera.notEnabled");
+    byId("allow-camera-btn").addEventListener("click", function () {
+      state.cameraAllowed = true;
+      setMessage("camera-msg", "demo.camera.enabled");
+      setMessage("photo-msg", null);
+      setStep(3);
+    });
+    byId("deny-camera-btn").addEventListener("click", function () {
+      state.cameraAllowed = false;
+      setMessage("camera-msg", "demo.camera.denied");
+      setStep(2);
+    });
+    document.querySelectorAll("input[name='crop']").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        state.crop = this.value;
+        setStep(2);
+        showToast(t("demo.crop.selected", { crop: cropName(state.crop) }));
+      });
+    });
+  }
+
+  function analyzePhoto() {
+    const sample = state.sample;
+    if (!sample) { return; }
+    if (sample.crop !== state.crop) {
+      setMessage("photo-msg", { key: "demo.photo.cropMismatch", params: {
+        photoCrop: { key: "crops." + sample.crop, lower: true },
+        selectedCrop: { key: "crops." + state.crop, lower: true }
+      } });
+      return;
+    }
+    setMessage("photo-msg", null);
+    byId("analyze-btn").disabled = true;
+    byId("progress").hidden = false;
+    setStep(4);
+    let percent = 0;
+    const timer = setInterval(function () {
+      percent = Math.min(percent + 12, 100);
+      byId("progress-bar").style.width = percent + "%";
+      byId("progress-bar").setAttribute("aria-valuenow", percent);
+      setMessage("progress-text", { key: "demo.viewer.analyzing", params: { percent: percent } });
+      if (percent >= 100) {
+        clearInterval(timer);
+        byId("progress").hidden = true;
+        byId("progress-bar").style.width = "0";
+        showResult(sample);
+      }
+    }, prefersReducedMotion ? 40 : 150);
+  }
+
+  function renderGpsText() {
+    setMessage("gps-text", byId("gps-check").checked ? "demo.result.gpsOn" : "demo.result.gpsOff");
+  }
+
+  function renderResult() {
+    const sample = state.result;
+    if (!sample) { return; }
+    const isInconclusive = sample.confidence < INCONCLUSIVE_CONFIDENCE;
+    const chip = byId("severity-chip");
+    if (isInconclusive) {
+      chip.className = "severity sev-x";
+      chip.textContent = t("demo.result.inconclusiveChip");
+      byId("result-pest").textContent = t("demo.result.inconclusiveTitle");
+      byId("result-detail").textContent = t("demo.result.inconclusiveText");
+      byId("bbox").hidden = true;
+    } else {
+      const level = SEVERITY[sample.severity];
+      chip.className = "severity " + level.className;
+      chip.textContent = level.icon + " " + capitalize(t("demo.result.severityChip", { severity: severityName(sample.severity).toLowerCase() }));
+      byId("result-pest").textContent = pestName(sample.pest);
+      byId("result-detail").textContent = t(sample.severity === 3 ? "demo.result.adviceCritical" : (sample.severity === 2 ? "demo.result.adviceModerate" : "demo.result.adviceMild"));
+      const box = sample.box;
+      const bbox = byId("bbox");
+      bbox.style.left = box.x + "%";
+      bbox.style.top = box.y + "%";
+      bbox.style.width = box.w + "%";
+      bbox.style.height = box.h + "%";
+      byId("bbox-label").textContent = pestName(sample.pest) + " · " + sample.confidence + " %";
+      bbox.hidden = false;
+    }
+    byId("meter-fill").style.width = sample.confidence + "%";
+    byId("meter").setAttribute("aria-valuenow", sample.confidence);
+    byId("meter").setAttribute("aria-valuetext", sample.confidence + " %");
+    const qualifier = isInconclusive ? "demo.result.confidenceLow" : (sample.confidence >= HIGH_CONFIDENCE ? "demo.result.confidenceHigh" : "demo.result.confidenceMedium");
+    byId("result-confidence").textContent = t("demo.result.confidence", { percent: sample.confidence }) + t(qualifier);
+    byId("see-treatment-btn").disabled = isInconclusive;
+    renderGpsText();
+  }
+
+  function showResult(sample) {
+    state.result = sample;
+    state.isSaved = false;
+    byId("result-card").hidden = false;
+    byId("analyze-btn").disabled = false;
+    setMessage("save-msg", null);
+    setStep(5);
+    renderResult();
+    byId("result-card").focus();
+    scrollIntoViewIfNeeded(byId("result-card"));
+  }
+
+  function saveDiagnosis() {
+    const sample = state.result;
+    if (!sample) { return; }
+    if (state.isSaved) { setMessage("save-msg", "demo.result.alreadySaved"); return; }
+    const hasGps = byId("gps-check").checked;
+    const isInconclusive = sample.confidence < INCONCLUSIVE_CONFIDENCE;
+    const inspection = {
+      id: ++state.sequence, date: new Date(), crop: sample.crop, pest: isInconclusive ? "inconclusive" : sample.pest,
+      confidence: sample.confidence, severity: isInconclusive ? -1 : sample.severity, plot: byId("plot-select").value,
+      x: hasGps ? 10 + Math.round(Math.random() * 80) : null, y: hasGps ? 12 + Math.round(Math.random() * 74) : null,
+      image: sample.image, effect: sample.effect, notes: "", actions: [], syncStatus: state.isOnline ? "synced" : "pending",
+      season: "2026", isExample: false
+    };
+    state.inspections.push(inspection);
+    state.isSaved = true;
+    if (!isInconclusive) { state.treatmentInspectionId = inspection.id; }
+    const parts = [state.isOnline ? "demo.result.savedSynced" : "demo.result.savedPending"];
+    if (!isInconclusive && inspection.severity >= state.thresholdSeverity && inspection.confidence >= state.thresholdConfidence) {
+      const alert = createAlert(inspection, false);
+      parts.push(alert.delivery === "sent" ? "demo.result.alertSent" : "demo.result.alertQueued");
+    }
+    setMessage("save-msg", parts);
+    showToast(t("demo.result.savedToast"));
+    renderAll();
+  }
+
+  // ---------- 2. HISTORY ----------
+  function filteredInspections() {
+    const plot = byId("history-plot-filter").value;
+    const crop = byId("history-crop-filter").value;
+    const pest = byId("history-pest-filter").value;
+    const order = byId("history-order").value;
+    return state.inspections
+      .filter(function (inspection) {
+        return !(plot && inspection.plot !== plot) && !(crop && inspection.crop !== crop) && !(pest && inspection.pest !== pest);
+      })
+      .sort(function (a, b) { return order === "asc" ? a.date - b.date : b.date - a.date; });
+  }
+
+  function findInspection(id) {
+    return state.inspections.filter(function (inspection) { return inspection.id === id; })[0] || null;
+  }
+
+  function renderHistory() {
+    const list = byId("history-list");
+    list.innerHTML = "";
+    const inspections = filteredInspections();
+    const empty = byId("history-empty");
+    empty.hidden = inspections.length > 0;
+    empty.textContent = t(state.inspections.length === 0 ? "demo.history.emptyNone" : "demo.history.emptyFiltered");
+    inspections.forEach(function (inspection) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      const isSynced = inspection.syncStatus === "synced";
+      button.type = "button";
+      button.className = "record-item";
+      button.setAttribute("aria-pressed", state.selectedInspectionId === inspection.id ? "true" : "false");
+      button.innerHTML = "<img class=\"" + inspection.effect + "\" src=\"" + inspection.image + "\" alt=\"\">" +
+        "<span class=\"record-main\"><strong>" + escapeHtml(pestName(inspection.pest) + " · " + severityName(inspection.severity)) + "</strong>" +
+        "<span>" + escapeHtml(formatDate(inspection.date) + " · " + plotName(inspection.plot) + " · " + cropName(inspection.crop)) + "</span></span>" +
+        "<span class=\"badge " + (isSynced ? "badge-sync" : "badge-pend") + "\">" + escapeHtml(t(isSynced ? "demo.history.synced" : "demo.history.pending")) + "</span>";
+      button.addEventListener("click", function () {
+        state.selectedInspectionId = inspection.id;
+        renderHistory();
+        renderInspectionDetail();
+      });
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+    const pendingCount = state.inspections.filter(function (inspection) { return inspection.syncStatus === "pending"; }).length;
+    setMessage("sync-status", pendingCount === 0 ? "demo.history.syncNone" : { key: "demo.history.syncPendingCount", params: { count: pendingCount } });
+  }
+
+  function actionLine(action) {
+    const status = t(action.status === "pending" ? "demo.history.statusPending" : "demo.history.statusDone");
+    const text = action.text === null ? t("demo.treatment.defaultActionText") : action.text;
+    return formatDate(action.date) + " · " + status + ": " + text;
+  }
+
+  function renderInspectionDetail() {
+    const inspection = findInspection(state.selectedInspectionId);
+    byId("detail-empty").hidden = Boolean(inspection);
+    byId("detail-content").hidden = !inspection;
+    if (!inspection) { return; }
+    const image = byId("detail-image");
+    image.src = inspection.image;
+    image.className = "detail-image " + inspection.effect;
+    image.alt = t("demo.history.photoAlt", { date: formatDate(inspection.date) });
+    const location = inspection.x === null ? t("demo.history.noGps") : t("demo.history.sampleCoordinates", { x: inspection.x, y: inspection.y });
+    byId("detail-data").innerHTML = definitionListHtml([
+      [t("demo.history.date"), escapeHtml(formatDate(inspection.date))],
+      [t("common.crop"), escapeHtml(cropName(inspection.crop))],
+      [t("common.pestShort"), escapeHtml(pestName(inspection.pest))],
+      [t("demo.history.severity"), escapeHtml(severityName(inspection.severity))],
+      [t("demo.history.confidence"), inspection.confidence + " %"],
+      [t("demo.result.plot"), escapeHtml(plotName(inspection.plot))],
+      [t("demo.history.location"), escapeHtml(location)]
+    ]);
+    const notes = byId("detail-notes");
+    notes.value = inspection.notes === null ? t("demo.history.exampleNote") : inspection.notes;
+    const isEditable = inspection.syncStatus === "pending";
+    notes.disabled = !isEditable;
+    byId("save-note-btn").disabled = !isEditable;
+    setMessage("detail-notes-help", isEditable ? "demo.history.notesEditable" : "demo.history.notesLocked");
+    fillList("detail-actions", inspection.actions.map(actionLine), t("demo.history.noActions"));
+  }
+
+  function setInputError(inputId, messageKey) {
+    const input = byId(inputId);
+    input.closest(".field").classList.toggle("invalid", Boolean(messageKey));
+    if (messageKey) { input.setAttribute("aria-invalid", "true"); input.focus(); } else { input.removeAttribute("aria-invalid"); }
+    setMessage(inputId + "-error", messageKey || null);
+    return !messageKey;
+  }
+
+  function setupHistory() {
+    ["history-plot-filter", "history-crop-filter", "history-pest-filter", "history-order"].forEach(function (id) {
+      byId(id).addEventListener("change", renderHistory);
+    });
+    byId("save-note-btn").addEventListener("click", function () {
+      const inspection = findInspection(state.selectedInspectionId);
+      if (inspection && inspection.syncStatus === "pending") {
+        inspection.notes = byId("detail-notes").value.trim();
+        showToast(t("demo.history.noteSaved"));
+      }
+    });
+    byId("log-action-btn").addEventListener("click", function () {
+      const inspection = findInspection(state.selectedInspectionId);
+      const input = byId("action-text");
+      if (!setInputError("action-text", input.value.trim().length < 3 ? "demo.history.actionError" : "")) { return; }
+      inspection.actions.push({ date: new Date(), status: "done", text: input.value.trim(), origin: "history" });
+      input.value = "";
+      showToast(t("demo.history.actionLogged"));
+      renderInspectionDetail();
+    });
+    byId("sync-btn").addEventListener("click", function () {
+      if (!state.isOnline) {
+        setMessage("sync-status", "demo.history.syncOffline");
+        showToast(t("demo.history.syncNoSignal"));
         return;
       }
-      elegirMuestra(Number(this.getAttribute("data-id")));
-    });
-    cont.appendChild(b);
-  }
-}
-
-function marcarGuia(enc, enf, luz) {
-  var items = document.querySelectorAll("#guia-foto li");
-  var valores = { encuadre: enc, enfoque: enf, luz: luz };
-  for (var i = 0; i < items.length; i++) {
-    var k = items[i].getAttribute("data-guide");
-    items[i].className = valores[k] === null ? "" : (valores[k] ? "ok" : "bad");
-  }
-}
-
-function mostrarFoto(src, fx, alt) {
-  var img = $("visor-img");
-  img.src = src;
-  img.alt = alt;
-  img.className = fx || "";
-  img.hidden = false;
-  $("visor-vacio").hidden = true;
-  $("bbox").hidden = true;
-  $("resultado").hidden = true;
-  estado.resultado = null;
-  estado.guardado = false;
-}
-
-function elegirMuestra(id) {
-  var m = null;
-  for (var i = 0; i < MUESTRAS.length; i++) { if (MUESTRAS[i].id === id) { m = MUESTRAS[i]; } }
-  estado.muestra = m;
-  estado.archivoUrl = null;
-  var botones = document.querySelectorAll(".sample");
-  for (var j = 0; j < botones.length; j++) { botones[j].setAttribute("aria-pressed", Number(botones[j].getAttribute("data-id")) === id ? "true" : "false"); }
-  mostrarFoto(m.img, m.fx, "Foto de muestra: " + m.nombre);
-  evaluarCalidad(m.calidad);
-}
-
-function evaluarCalidad(calidad) {
-  var msg = $("msg-foto");
-  var analizar = $("btn-analizar");
-  $("btn-repetir").hidden = true;
-  if (calidad === "blur") {
-    marcarGuia(true, false, true);
-    msg.textContent = "La foto salió movida. Sostén el celular con las dos manos, toca la pantalla para enfocar y repite la foto.";
-    analizar.disabled = true; $("btn-repetir").hidden = false; return;
-  }
-  if (calidad === "dark") {
-    marcarGuia(true, true, false);
-    msg.textContent = "Hay muy poca luz. Colócate donde dé la luz del día, sin sombra sobre la hoja, y repite la foto.";
-    analizar.disabled = true; $("btn-repetir").hidden = false; return;
-  }
-  marcarGuia(true, true, true);
-  msg.textContent = "";
-  analizar.disabled = false;
-  setPaso(3);
-}
-
-function repetirFoto() {
-  estado.muestra = null; estado.archivoUrl = null; estado.resultado = null;
-  $("visor-img").hidden = true; $("visor-vacio").hidden = false; $("bbox").hidden = true; $("resultado").hidden = true;
-  $("btn-analizar").disabled = true; $("btn-repetir").hidden = true; $("msg-foto").textContent = "";
-  marcarGuia(null, null, null);
-  var botones = document.querySelectorAll(".sample");
-  for (var j = 0; j < botones.length; j++) { botones[j].setAttribute("aria-pressed", "false"); }
-  $("archivo-foto").value = "";
-  setPaso(3);
-}
-
-function activarFoto() {
-  $("archivo-foto").addEventListener("change", function () {
-    var f = this.files[0];
-    if (!f) { return; }
-    if (f.type.indexOf("image/") !== 0) { $("msg-foto").textContent = "El archivo no es una imagen. Elige una foto."; return; }
-    estado.archivoUrl = URL.createObjectURL(f);
-    // simulacion: el resultado depende del tamano del archivo y del cultivo elegido
-    var candidatas = [];
-    for (var i = 0; i < MUESTRAS.length; i++) { if (MUESTRAS[i].cultivo === estado.cultivo && MUESTRAS[i].calidad === "ok" && MUESTRAS[i].conf >= 60) { candidatas.push(MUESTRAS[i]); } }
-    var base = candidatas[f.size % candidatas.length];
-    estado.muestra = { id: 0, nombre: "Foto propia", img: estado.archivoUrl, cultivo: base.cultivo, plaga: base.plaga, conf: 70 + (f.size % 25), sev: base.sev, calidad: "ok", fx: "", caja: base.caja };
-    mostrarFoto(estado.archivoUrl, "", "Foto subida por la persona usuaria");
-    evaluarCalidad("ok");
-  });
-  $("btn-repetir").addEventListener("click", repetirFoto);
-}
-
-function activarCamara() {
-  $("btn-permitir").addEventListener("click", function () {
-    estado.camara = true;
-    $("msg-camara").textContent = "Cámara habilitada. Ya puedes tomar una foto de muestra.";
-    $("msg-foto").textContent = "";
-    setPaso(3);
-  });
-  $("btn-denegar").addEventListener("click", function () {
-    estado.camara = false;
-    $("msg-camara").textContent = "Sin permiso de cámara. Aún puedes subir una foto de tu galería.";
-    setPaso(2);
-  });
-  var radios = document.querySelectorAll('input[name="cultivo"]');
-  for (var i = 0; i < radios.length; i++) {
-    radios[i].addEventListener("change", function () { estado.cultivo = this.value; setPaso(2); aviso("Cultivo: " + nombreCultivo(estado.cultivo)); });
-  }
-}
-
-function analizar() {
-  var m = estado.muestra;
-  if (!m) { return; }
-  if (m.cultivo !== estado.cultivo) {
-    $("msg-foto").textContent = "Esta foto parece de " + nombreCultivo(m.cultivo).toLowerCase() + " pero elegiste " + nombreCultivo(estado.cultivo).toLowerCase() + ". Cambia el cultivo o toma otra foto.";
-    return;
-  }
-  $("msg-foto").textContent = "";
-  $("btn-analizar").disabled = true;
-  $("progreso").hidden = false;
-  setPaso(4);
-  var avance = 0;
-  var reloj = setInterval(function () {
-    avance += 12;
-    $("progreso-barra").style.width = Math.min(avance, 100) + "%";
-    $("progreso-txt").textContent = "Analizando en el celular… " + Math.min(avance, 100) + " %";
-    if (avance >= 100) {
-      clearInterval(reloj);
-      $("progreso").hidden = true;
-      $("progreso-barra").style.width = "0";
-      mostrarResultado(m);
-    }
-  }, 150);
-}
-
-function textoGPS() {
-  var chk = $("chk-gps").checked;
-  $("res-gps").textContent = chk ? "Ubicación de ejemplo asociada al diagnóstico (-6.5100, -76.3700)." : "Sin GPS: el diagnóstico se guardará sin coordenadas. Puedes continuar con tu trabajo.";
-}
-
-function mostrarResultado(m) {
-  var inconcluso = m.conf < 60;
-  estado.resultado = m;
-  estado.guardado = false;
-  $("resultado").hidden = false;
-  $("btn-analizar").disabled = false;
-  $("msg-guardado").textContent = "";
-  setPaso(5);
-
-  if (inconcluso) {
-    $("sev-chip").className = "severity sev-x";
-    $("sev-chip").textContent = "? Resultado inconcluso";
-    $("res-plaga").textContent = "No se puede confirmar la plaga";
-    $("res-detalle").textContent = "La confianza es baja. Repite la foto con mejor luz o consulta a tu técnico de campo antes de actuar.";
-    $("bbox").hidden = true;
-  } else {
-    var s = SEVERIDAD[m.sev];
-    $("sev-chip").className = "severity " + s.clase;
-    $("sev-chip").textContent = s.icono + " Severidad " + s.nombre.toLowerCase();
-    $("res-plaga").textContent = m.plaga;
-    $("res-detalle").textContent = m.sev === 3 ? "Atiende hoy. Está avanzando y puede contagiar a otras plantas." : (m.sev === 2 ? "Atiende esta semana. Revisa las plantas cercanas." : "Vigila cada semana. Aplica manejo integrado.");
-    var c = m.caja;
-    var bb = $("bbox");
-    bb.style.left = c.x + "%"; bb.style.top = c.y + "%"; bb.style.width = c.w + "%"; bb.style.height = c.h + "%";
-    $("bbox-label").textContent = m.plaga + " · " + m.conf + " %";
-    bb.hidden = false;
-  }
-  $("meter-fill").style.width = m.conf + "%";
-  $("meter").setAttribute("aria-label", "Confianza del análisis: " + m.conf + " por ciento");
-  $("res-confianza").textContent = "Confianza: " + m.conf + " %" + (inconcluso ? " (menor al 60 %: resultado inconcluso)." : (m.conf >= 85 ? " (alta)." : " (media)."));
-  textoGPS();
-  $("btn-guardar").textContent = "Guardar en el historial";
-  $("btn-ver-tratamiento").disabled = inconcluso;
-  $("resultado").scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-function guardarDiagnostico() {
-  var m = estado.resultado;
-  if (!m) { return; }
-  if (estado.guardado) { $("msg-guardado").textContent = "Este diagnóstico ya está en el historial."; return; }
-  var conGps = $("chk-gps").checked;
-  var inconcluso = m.conf < 60;
-  var insp = {
-    id: ++estado.seq, fecha: new Date(), cultivo: m.cultivo, plaga: inconcluso ? "Inconcluso" : m.plaga, conf: m.conf,
-    sev: inconcluso ? -1 : m.sev, parcela: $("sel-parcela").value,
-    x: conGps ? 10 + Math.round(Math.random() * 80) : null, y: conGps ? 12 + Math.round(Math.random() * 74) : null,
-    img: m.img, fx: m.fx, notas: "", acciones: [], sync: estado.online ? "sync" : "pend", campana: "2026", ejemplo: false
-  };
-  estado.historial.push(insp);
-  estado.guardado = true;
-  estado.tratId = inconcluso ? estado.tratId : insp.id;
-  var texto = "Guardado en el historial del celular" + (estado.online ? " y sincronizado." : " (pendiente de sincronizar).");
-  if (!inconcluso && insp.sev >= estado.umbralSev && insp.conf >= estado.umbralConf) {
-    var a = crearAlerta(insp, false);
-    texto += a.envio === "Enviada" ? " Se avisó a tu cooperativa y a tu técnico." : " La alerta quedó en cola hasta que haya señal.";
-  }
-  $("msg-guardado").textContent = texto;
-  aviso("Diagnóstico guardado");
-  refrescar();
-}
-
-// ---------- 2. HISTORIAL ----------
-function filtrarHistorial() {
-  var p = $("f-parcela").value, c = $("f-cultivo").value, pl = $("f-plaga").value, o = $("f-orden").value;
-  var lista = [];
-  for (var i = 0; i < estado.historial.length; i++) {
-    var h = estado.historial[i];
-    if ((p && h.parcela !== p) || (c && h.cultivo !== c) || (pl && h.plaga !== pl)) { continue; }
-    lista.push(h);
-  }
-  lista.sort(function (a, b) { return o === "asc" ? a.fecha - b.fecha : b.fecha - a.fecha; });
-  return lista;
-}
-
-function pintarHistorial() {
-  var ul = $("lista-historial");
-  ul.innerHTML = "";
-  var lista = filtrarHistorial();
-  $("historial-vacio").hidden = lista.length > 0;
-  $("historial-vacio").textContent = estado.historial.length === 0 ? "Aún no hay inspecciones. Haz un diagnóstico y guárdalo." : "Ninguna inspección coincide con los filtros.";
-  for (var i = 0; i < lista.length; i++) {
-    var h = lista[i];
-    var li = document.createElement("li");
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "record-item";
-    b.setAttribute("aria-pressed", estado.selHist === h.id ? "true" : "false");
-    b.setAttribute("data-id", h.id);
-    var sevTxt = h.sev < 0 ? "Inconcluso" : SEVERIDAD[h.sev].nombre;
-    b.innerHTML = '<img class="' + h.fx + '" src="' + h.img + '" alt=""><span class="record-main"><strong>' + h.plaga + " · " + sevTxt + "</strong><span>" + fmt(h.fecha) + " · " + h.parcela + " · " + nombreCultivo(h.cultivo) + "</span></span>" +
-      '<span class="badge ' + (h.sync === "sync" ? "badge-sync" : "badge-pend") + '">' + (h.sync === "sync" ? "Sincronizada" : "Pendiente") + "</span>";
-    b.addEventListener("click", function () { estado.selHist = Number(this.getAttribute("data-id")); pintarHistorial(); pintarDetalle(); });
-    li.appendChild(b);
-    ul.appendChild(li);
-  }
-  var pend = 0;
-  for (var k = 0; k < estado.historial.length; k++) { if (estado.historial[k].sync === "pend") { pend++; } }
-  $("sync-estado").textContent = pend === 0 ? "Sin expedientes pendientes." : pend + " expediente(s) pendiente(s) de sincronizar.";
-}
-
-function buscarInsp(id) {
-  for (var i = 0; i < estado.historial.length; i++) { if (estado.historial[i].id === id) { return estado.historial[i]; } }
-  return null;
-}
-
-function pintarDetalle() {
-  var h = buscarInsp(estado.selHist);
-  $("detalle-vacio").hidden = !!h;
-  $("detalle-contenido").hidden = !h;
-  if (!h) { return; }
-  var img = $("det-img");
-  img.src = h.img; img.className = "det-img " + h.fx; img.alt = "Foto de la inspección del " + fmt(h.fecha);
-  var sevTxt = h.sev < 0 ? "Inconcluso" : SEVERIDAD[h.sev].nombre;
-  $("det-datos").innerHTML = "<dt>Fecha</dt><dd>" + fmt(h.fecha) + "</dd><dt>Cultivo</dt><dd>" + nombreCultivo(h.cultivo) + "</dd><dt>Plaga</dt><dd>" + h.plaga + "</dd><dt>Severidad</dt><dd>" + sevTxt + "</dd><dt>Confianza</dt><dd>" + h.conf + " %</dd><dt>Parcela</dt><dd>" + h.parcela + "</dd><dt>Ubicación</dt><dd>" + (h.x === null ? "Sin GPS" : "Coordenadas de ejemplo (" + h.x + ", " + h.y + ")") + "</dd>";
-  var notas = $("det-notas");
-  notas.value = h.notas;
-  var editable = h.sync === "pend";
-  notas.disabled = !editable;
-  $("btn-guardar-nota").disabled = !editable;
-  $("det-nota-ayuda").textContent = editable ? "Puedes corregir la nota hasta que la inspección se sincronice." : "Ya se sincronizó: la nota no se puede editar.";
-  var ul = $("det-acciones");
-  ul.innerHTML = "";
-  if (h.acciones.length === 0) { ul.innerHTML = "<li>Aún no registraste acciones.</li>"; }
-  for (var i = 0; i < h.acciones.length; i++) {
-    var li = document.createElement("li");
-    li.textContent = fmt(h.acciones[i].fecha) + " · " + h.acciones[i].estado + ": " + h.acciones[i].texto;
-    ul.appendChild(li);
-  }
-}
-
-function activarHistorial() {
-  var ids = ["f-parcela", "f-cultivo", "f-plaga", "f-orden"];
-  for (var i = 0; i < ids.length; i++) { $(ids[i]).addEventListener("change", pintarHistorial); }
-  $("btn-guardar-nota").addEventListener("click", function () {
-    var h = buscarInsp(estado.selHist);
-    if (h && h.sync === "pend") { h.notas = $("det-notas").value.trim(); aviso("Nota guardada"); }
-  });
-  $("btn-registrar-accion").addEventListener("click", function () {
-    var h = buscarInsp(estado.selHist);
-    var campo = $("accion-texto");
-    var cont = campo.parentNode;
-    if (campo.value.trim().length < 3) { cont.classList.add("invalid"); $("accion-error").textContent = "Describe la acción en pocas palabras."; return; }
-    cont.classList.remove("invalid");
-    h.acciones.push({ fecha: new Date(), estado: "Realizado", texto: campo.value.trim() });
-    campo.value = "";
-    aviso("Acción registrada en la inspección");
-    pintarDetalle();
-  });
-  $("btn-sincronizar").addEventListener("click", function () {
-    if (!estado.online) { $("sync-estado").textContent = "Sin conexión: los expedientes se sincronizarán cuando recuperes la señal."; aviso("Aún no hay señal"); return; }
-    var n = 0;
-    for (var i = 0; i < estado.historial.length; i++) { if (estado.historial[i].sync === "pend") { estado.historial[i].sync = "sync"; n++; } }
-    aviso(n === 0 ? "No había nada pendiente" : n + " expediente(s) sincronizado(s) con la cooperativa");
-    refrescar();
-  });
-}
-
-// ---------- 3. ALERTAS Y MAPA ----------
-function crearAlerta(insp, ejemplo) {
-  var a = { id: estado.alertas.length + 1, inspId: insp.id, fecha: insp.fecha, envio: (estado.online || ejemplo) ? "Enviada" : "En cola", reinspeccion: null };
-  estado.alertas.push(a);
-  return a;
-}
-
-function alertasOrdenadas() {
-  var copia = estado.alertas.slice();
-  var modo = $("alertas-orden").value;
-  copia.sort(function (a, b) {
-    var ia = buscarInsp(a.inspId), ib = buscarInsp(b.inspId);
-    if (modo === "fecha") { return ib.fecha - ia.fecha; }
-    if (ib.sev !== ia.sev) { return ib.sev - ia.sev; }
-    return ib.conf - ia.conf;
-  });
-  return copia;
-}
-
-function pintarAlertas() {
-  var ul = $("lista-alertas");
-  ul.innerHTML = "";
-  var lista = alertasOrdenadas();
-  $("alertas-vacio").hidden = lista.length > 0;
-  for (var i = 0; i < lista.length; i++) {
-    var a = lista[i], h = buscarInsp(a.inspId);
-    var li = document.createElement("li");
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "record-item";
-    b.setAttribute("aria-pressed", estado.selAlerta === a.id ? "true" : "false");
-    b.setAttribute("data-id", a.id);
-    b.innerHTML = '<span class="severity ' + SEVERIDAD[h.sev].clase + '">' + SEVERIDAD[h.sev].icono + " " + SEVERIDAD[h.sev].nombre + '</span><span class="record-main"><strong>' + h.plaga + "</strong><span>" + fmt(a.fecha) + " · " + h.parcela + "</span></span>" +
-      '<span class="badge ' + (a.envio === "Enviada" ? "badge-sync" : "badge-pend") + '">' + a.envio + "</span>";
-    b.addEventListener("click", function () { estado.selAlerta = Number(this.getAttribute("data-id")); pintarAlertas(); pintarDetalleAlerta(); pintarMapa(); });
-    li.appendChild(b);
-    ul.appendChild(li);
-  }
-}
-
-function buscarAlerta(id) {
-  for (var i = 0; i < estado.alertas.length; i++) { if (estado.alertas[i].id === id) { return estado.alertas[i]; } }
-  return null;
-}
-
-var ACCION_CORTA = { 3: "Atender hoy y avisar al técnico.", 2: "Atender esta semana y reinspeccionar.", 1: "Vigilar y aplicar manejo integrado." };
-
-function pintarDetalleAlerta() {
-  var a = buscarAlerta(estado.selAlerta);
-  $("alerta-vacia").hidden = !!a;
-  $("alerta-datos").hidden = !a;
-  $("alerta-acciones").hidden = !a;
-  if (!a) { return; }
-  var h = buscarInsp(a.inspId);
-  $("alerta-datos").innerHTML = "<dt>Plaga</dt><dd>" + h.plaga + "</dd><dt>Severidad</dt><dd>" + chipSev(h.sev) + "</dd><dt>Confianza</dt><dd>" + h.conf + " %</dd><dt>Ubicación</dt><dd>" + (h.x === null ? "Sin GPS" : "En el mapa (" + h.x + ", " + h.y + ")") + "</dd><dt>Acción</dt><dd>" + ACCION_CORTA[h.sev] + "</dd><dt>Estado de envío</dt><dd>" + a.envio + "</dd><dt>Reinspección</dt><dd>" + (a.reinspeccion ? fmt(a.reinspeccion) : "Sin programar") + "</dd>";
-
-  // evolucion (US26): inspecciones de la misma parcela y plaga
-  var serie = [];
-  for (var i = 0; i < estado.historial.length; i++) { var x = estado.historial[i]; if (x.parcela === h.parcela && x.plaga === h.plaga) { serie.push(x); } }
-  serie.sort(function (p, q) { return p.fecha - q.fecha; });
-  var ev = $("evolucion");
-  ev.innerHTML = "";
-  for (var j = 0; j < serie.length; j++) {
-    var barra = document.createElement("div");
-    barra.className = "evo-bar " + "sev-" + serie[j].sev;
-    barra.style.height = (28 + serie[j].sev * 22) + "px";
-    barra.textContent = fmt(serie[j].fecha).slice(0, 5);
-    ev.appendChild(barra);
-  }
-  var txt = "Solo hay una inspección: se necesitan dos para ver la evolución.";
-  if (serie.length >= 2) {
-    var u = serie[serie.length - 1].sev, p2 = serie[serie.length - 2].sev;
-    txt = u > p2 ? "El problema avanza: la severidad subió respecto a la inspección anterior." : (u === p2 ? "El problema se estabiliza: la severidad no cambió." : "El problema retrocede: la severidad bajó.");
-  }
-  $("evolucion-txt").textContent = txt;
-}
-
-function pintarMapa() {
-  var mapa = $("mapa");
-  mapa.innerHTML = "";
-  var modo = document.querySelector('input[name="mapa-modo"]:checked').value;
-  for (var i = 0; i < estado.historial.length; i++) {
-    var h = estado.historial[i];
-    if (h.x === null || h.sev < 0) { continue; }
-    if (modo === "calor") {
-      var d = document.createElement("div");
-      d.className = "heat";
-      var tam = 70 + h.sev * 40;
-      var color = h.sev >= 3 ? "198, 40, 40" : (h.sev === 2 ? "230, 120, 20" : "250, 200, 40");
-      d.style.cssText = "left:" + h.x + "%;top:" + h.y + "%;width:" + tam + "px;height:" + tam + "px;background:radial-gradient(circle, rgba(" + color + ",0.75) 0%, rgba(" + color + ",0) 70%);";
-      mapa.appendChild(d);
-    } else {
-      var p = document.createElement("button");
-      p.type = "button";
-      p.className = "pin " + SEVERIDAD[h.sev].clase;
-      p.style.left = h.x + "%"; p.style.top = h.y + "%";
-      p.textContent = SEVERIDAD[h.sev].icono;
-      p.setAttribute("aria-label", "Foco de " + h.plaga + ", severidad " + SEVERIDAD[h.sev].nombre.toLowerCase());
-      var al = null;
-      for (var k = 0; k < estado.alertas.length; k++) { if (estado.alertas[k].inspId === h.id) { al = estado.alertas[k]; } }
-      p.setAttribute("aria-pressed", al && estado.selAlerta === al.id ? "true" : "false");
-      p.setAttribute("data-insp", h.id);
-      p.addEventListener("click", function () {
-        var id = Number(this.getAttribute("data-insp"));
-        for (var q = 0; q < estado.alertas.length; q++) {
-          if (estado.alertas[q].inspId === id) { estado.selAlerta = estado.alertas[q].id; pintarAlertas(); pintarDetalleAlerta(); pintarMapa(); return; }
-        }
-        aviso("Este foco no tiene alerta: no superó el umbral.");
+      let synced = 0;
+      state.inspections.forEach(function (inspection) {
+        if (inspection.syncStatus === "pending") { inspection.syncStatus = "synced"; synced++; }
       });
-      mapa.appendChild(p);
+      showToast(synced === 0 ? t("demo.history.syncNothing") : t("demo.history.syncDone", { count: synced }));
+      renderAll();
+    });
+  }
+
+  // ---------- 3. ALERTS AND MAP ----------
+  function createAlert(inspection, isExample) {
+    const alert = {
+      id: state.alerts.length + 1, inspectionId: inspection.id, date: inspection.date,
+      delivery: (state.isOnline || isExample) ? "sent" : "queued", reinspectionDate: null
+    };
+    state.alerts.push(alert);
+    return alert;
+  }
+
+  function sortedAlerts() {
+    const mode = byId("alerts-order").value;
+    return state.alerts.slice().sort(function (a, b) {
+      const inspectionA = findInspection(a.inspectionId);
+      const inspectionB = findInspection(b.inspectionId);
+      if (mode === "date") { return inspectionB.date - inspectionA.date; }
+      if (inspectionB.severity !== inspectionA.severity) { return inspectionB.severity - inspectionA.severity; }
+      return inspectionB.confidence - inspectionA.confidence;
+    });
+  }
+
+  function findAlert(id) {
+    return state.alerts.filter(function (alert) { return alert.id === id; })[0] || null;
+  }
+
+  function selectAlert(id) {
+    state.selectedAlertId = id;
+    renderAlerts();
+    renderAlertDetail();
+    renderMap();
+  }
+
+  function renderAlerts() {
+    const list = byId("alerts-list");
+    list.innerHTML = "";
+    const alerts = sortedAlerts();
+    byId("alerts-empty").hidden = alerts.length > 0;
+    alerts.forEach(function (alert) {
+      const inspection = findInspection(alert.inspectionId);
+      const isSent = alert.delivery === "sent";
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "record-item";
+      button.setAttribute("aria-pressed", state.selectedAlertId === alert.id ? "true" : "false");
+      button.innerHTML = severityChipHtml(inspection.severity) +
+        "<span class=\"record-main\"><strong>" + escapeHtml(pestName(inspection.pest)) + "</strong>" +
+        "<span>" + escapeHtml(formatDate(alert.date) + " · " + plotName(inspection.plot)) + "</span></span>" +
+        "<span class=\"badge " + (isSent ? "badge-sync" : "badge-pend") + "\">" + escapeHtml(t(isSent ? "demo.alerts.sent" : "demo.alerts.queued")) + "</span>";
+      button.addEventListener("click", function () { selectAlert(alert.id); });
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+  }
+
+  const SHORT_ACTION_KEYS = { 3: "demo.alerts.actionCritical", 2: "demo.alerts.actionModerate", 1: "demo.alerts.actionMild" };
+
+  function renderAlertDetail() {
+    const alert = findAlert(state.selectedAlertId);
+    byId("alert-empty").hidden = Boolean(alert);
+    byId("alert-data").hidden = !alert;
+    byId("alert-actions").hidden = !alert;
+    if (!alert) { return; }
+    const inspection = findInspection(alert.inspectionId);
+    const location = inspection.x === null ? t("demo.history.noGps") : t("demo.alerts.onMap", { x: inspection.x, y: inspection.y });
+    byId("alert-data").innerHTML = definitionListHtml([
+      [t("common.pestShort"), escapeHtml(pestName(inspection.pest))],
+      [t("demo.history.severity"), severityChipHtml(inspection.severity)],
+      [t("demo.history.confidence"), inspection.confidence + " %"],
+      [t("demo.history.location"), escapeHtml(location)],
+      [t("demo.alerts.action"), escapeHtml(t(SHORT_ACTION_KEYS[inspection.severity]))],
+      [t("demo.alerts.sendStatus"), escapeHtml(t(alert.delivery === "sent" ? "demo.alerts.sent" : "demo.alerts.queued"))],
+      [t("demo.alerts.reinspection"), escapeHtml(alert.reinspectionDate ? formatDate(alert.reinspectionDate) : t("demo.alerts.notScheduled"))]
+    ]);
+
+    // Evolution (US26): inspections of the same plot and pest.
+    const series = state.inspections
+      .filter(function (item) { return item.plot === inspection.plot && item.pest === inspection.pest; })
+      .sort(function (a, b) { return a.date - b.date; });
+    const chart = byId("evolution");
+    chart.innerHTML = "";
+    series.forEach(function (item) {
+      const bar = document.createElement("div");
+      bar.className = "evo-bar sev-" + item.severity;
+      bar.style.height = (28 + item.severity * 22) + "px";
+      bar.textContent = formatDate(item.date).slice(0, 5);
+      bar.title = t("demo.alerts.evolutionBar", { date: formatDate(item.date), severity: severityName(item.severity).toLowerCase() });
+      chart.appendChild(bar);
+    });
+    let evolutionKey = "demo.alerts.evolutionSingle";
+    if (series.length >= 2) {
+      const last = series[series.length - 1].severity;
+      const previous = series[series.length - 2].severity;
+      evolutionKey = last > previous ? "demo.alerts.evolutionWorse" : (last === previous ? "demo.alerts.evolutionSame" : "demo.alerts.evolutionBetter");
+    }
+    byId("evolution-text").textContent = t(evolutionKey);
+    // The chart is an image for assistive technology: its label summarizes every bar and the trend.
+    chart.setAttribute("aria-label", t("demo.alerts.evolutionLabel") + ": " + series.map(function (item) {
+      return t("demo.alerts.evolutionBar", { date: formatDate(item.date), severity: severityName(item.severity).toLowerCase() });
+    }).join("; ") + ". " + t(evolutionKey));
+  }
+
+  function renderMap() {
+    const map = byId("plot-map");
+    map.innerHTML = "";
+    const mode = document.querySelector("input[name='map-mode']:checked").value;
+    state.inspections.forEach(function (inspection) {
+      if (inspection.x === null || inspection.severity < 0) { return; }
+      if (mode === "heat") {
+        const spot = document.createElement("div");
+        const size = 70 + inspection.severity * 40;
+        const color = inspection.severity >= 3 ? "198, 40, 40" : (inspection.severity === 2 ? "230, 120, 20" : "250, 200, 40");
+        spot.className = "heat";
+        spot.style.cssText = "left:" + inspection.x + "%;top:" + inspection.y + "%;width:" + size + "px;height:" + size + "px;" +
+          "background:radial-gradient(circle, rgba(" + color + ",0.75) 0%, rgba(" + color + ",0) 70%);";
+        map.appendChild(spot);
+        return;
+      }
+      const alert = state.alerts.filter(function (item) { return item.inspectionId === inspection.id; })[0] || null;
+      const pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "pin " + SEVERITY[inspection.severity].className;
+      pin.style.left = inspection.x + "%";
+      pin.style.top = inspection.y + "%";
+      pin.textContent = SEVERITY[inspection.severity].icon;
+      pin.setAttribute("aria-label", t("demo.map.pinLabel", { pest: pestName(inspection.pest), severity: severityName(inspection.severity).toLowerCase() }));
+      pin.setAttribute("aria-pressed", alert && state.selectedAlertId === alert.id ? "true" : "false");
+      pin.addEventListener("click", function () {
+        if (alert) { selectAlert(alert.id); } else { showToast(t("demo.map.noAlert")); }
+      });
+      map.appendChild(pin);
+    });
+    byId("map-legend").textContent = t(mode === "heat" ? "demo.map.legendHeat" : "demo.map.legendPins");
+  }
+
+  function toIsoDate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return date.getFullYear() + "-" + month + "-" + day;
+  }
+
+  function setupAlerts() {
+    const severitySelect = byId("threshold-severity");
+    const confidenceRange = byId("threshold-confidence");
+    function saveThreshold() {
+      state.thresholdSeverity = Number(severitySelect.value);
+      state.thresholdConfidence = Number(confidenceRange.value);
+      byId("threshold-confidence-value").textContent = confidenceRange.value;
+      setMessage("threshold-msg", { key: "demo.alerts.thresholdSaved", params: {
+        severity: { key: "severity." + SEVERITY[state.thresholdSeverity].key, lower: true },
+        percent: confidenceRange.value
+      } });
+    }
+    severitySelect.addEventListener("change", saveThreshold);
+    confidenceRange.addEventListener("input", saveThreshold);
+    byId("alerts-order").addEventListener("change", renderAlerts);
+    document.querySelectorAll("input[name='map-mode']").forEach(function (radio) { radio.addEventListener("change", renderMap); });
+    const today = toIsoDate(new Date());
+    byId("reinspection-date").min = today;
+    byId("schedule-btn").addEventListener("click", function () {
+      const alert = findAlert(state.selectedAlertId);
+      const value = byId("reinspection-date").value;
+      let error = "";
+      if (!value) { error = "demo.alerts.dateRequired"; } else if (value < today) { error = "demo.alerts.datePast"; }
+      if (!setInputError("reinspection-date", error)) { return; }
+      const parts = value.split("-");
+      alert.reinspectionDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      setMessage("reinspection-msg", { key: "demo.alerts.scheduled", params: { date: formatDate(alert.reinspectionDate) } });
+      renderAlertDetail();
+    });
+  }
+
+  // ---------- 4. TREATMENT ----------
+  function treatablePest(pest) { return pest === "frostyPodRot" || pest === "blackPod" || pest === "coffeeRust"; }
+
+  function renderTreatmentSelector() {
+    const select = byId("treatment-inspection");
+    let selectedId = state.treatmentInspectionId;
+    select.innerHTML = "";
+    const treatable = state.inspections.filter(function (inspection) { return inspection.severity >= 0 && treatablePest(inspection.pest); });
+    treatable.forEach(function (inspection) {
+      const option = document.createElement("option");
+      option.value = inspection.id;
+      option.textContent = pestName(inspection.pest) + " · " + severityName(inspection.severity) + " · " + formatDate(inspection.date) + " · " + plotName(inspection.plot);
+      select.appendChild(option);
+    });
+    byId("treatment-empty").hidden = treatable.length > 0;
+    if (treatable.length > 0) {
+      const current = findInspection(selectedId);
+      if (!current || current.severity < 0) { selectedId = treatable[treatable.length - 1].id; }
+      select.value = selectedId;
+      state.treatmentInspectionId = selectedId;
     }
   }
-  $("mapa-leyenda").textContent = modo === "calor" ? "El mapa de calor marca las zonas con más casos y mayor severidad." : "Cada pin es una inspección con coordenadas. Pulsa un pin para ver su alerta.";
-}
 
-function activarAlertas() {
-  var sev = $("umbral-sev"), conf = $("umbral-conf");
-  function guardarUmbral() {
-    estado.umbralSev = Number(sev.value);
-    estado.umbralConf = Number(conf.value);
-    $("umbral-conf-val").textContent = conf.value;
-    $("msg-umbral").textContent = "Umbral guardado: se avisa desde severidad " + SEVERIDAD[estado.umbralSev].nombre.toLowerCase() + " con confianza de " + conf.value + " % o más.";
+  function renderTreatment() {
+    const inspection = findInspection(state.treatmentInspectionId);
+    byId("treatment-content").hidden = !inspection;
+    byId("treatment-log").hidden = !inspection;
+    if (!inspection) { return; }
+    const plan = "demo.treatment.plans." + inspection.pest;
+    const level = SEVERITY[inspection.severity];
+    const severityChip = byId("treatment-severity");
+    severityChip.className = "severity " + level.className;
+    severityChip.textContent = level.icon + " " + capitalize(t("demo.result.severityChip", { severity: severityName(inspection.severity).toLowerCase() }));
+    byId("treatment-pest").textContent = pestName(inspection.pest) + " · " + cropName(inspection.crop);
+    byId("treatment-priority").textContent = t(inspection.severity === 3 ? "demo.treatment.priorityHigh" : (inspection.severity === 2 ? "demo.treatment.priorityMedium" : "demo.treatment.priorityLow"));
+    byId("treatment-recommendation").textContent = t(plan + ".recommendation");
+    const ipm = byId("treatment-ipm");
+    ipm.hidden = inspection.severity !== 1;
+    ipm.innerHTML = "<strong>" + escapeHtml(t("demo.treatment.ipmTitle")) + "</strong> " + escapeHtml(t(plan + ".ipm") + " " + t("demo.treatment.ipmSuffix"));
+    fillList("treatment-steps", t(plan + ".steps"));
+    fillList("treatment-dosage", t("demo.treatment.dosageItems"));
+    fillList("treatment-warnings", t("demo.treatment.warningItems"));
+    const treatmentActions = inspection.actions.filter(function (action) { return action.origin === "treatment"; });
+    fillList("treatment-status", treatmentActions.map(actionLine), t("demo.treatment.noTreatment"));
+    byId("support-btn").className = inspection.severity === 3 ? "btn btn-small" : "btn btn-outline btn-small";
+    byId("support-help").textContent = t(inspection.severity === 3 ? "demo.treatment.supportCritical" : "demo.treatment.supportDefault");
   }
-  sev.addEventListener("change", guardarUmbral);
-  conf.addEventListener("input", guardarUmbral);
-  $("alertas-orden").addEventListener("change", pintarAlertas);
-  var modos = document.querySelectorAll('input[name="mapa-modo"]');
-  for (var i = 0; i < modos.length; i++) { modos[i].addEventListener("change", pintarMapa); }
-  $("reinspeccion-fecha").min = dia(0).toISOString().slice(0, 10);
-  $("btn-programar").addEventListener("click", function () {
-    var a = buscarAlerta(estado.selAlerta);
-    var campo = $("reinspeccion-fecha");
-    var cont = campo.parentNode;
-    var hoy = dia(0).toISOString().slice(0, 10);
-    if (!campo.value) { cont.classList.add("invalid"); $("reinspeccion-error").textContent = "Elige una fecha para la reinspección."; return; }
-    if (campo.value < hoy) { cont.classList.add("invalid"); $("reinspeccion-error").textContent = "La fecha no puede ser anterior a hoy."; return; }
-    cont.classList.remove("invalid");
-    var partes = campo.value.split("-");
-    a.reinspeccion = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
-    $("msg-reinspeccion").textContent = "Reinspección programada para el " + fmt(a.reinspeccion) + ". Quedó en tu agenda.";
-    pintarDetalleAlerta();
-  });
-}
 
-// ---------- 4. TRATAMIENTO ----------
-function pintarSelectorTratamiento() {
-  var sel = $("trat-inspeccion");
-  var previo = estado.tratId;
-  sel.innerHTML = "";
-  var cuenta = 0;
-  for (var i = 0; i < estado.historial.length; i++) {
-    var h = estado.historial[i];
-    if (h.sev < 0 || !TRATAMIENTO[h.plaga]) { continue; }
-    var o = document.createElement("option");
-    o.value = h.id;
-    o.textContent = h.plaga + " · " + SEVERIDAD[h.sev].nombre + " · " + fmt(h.fecha) + " · " + h.parcela;
-    sel.appendChild(o);
-    cuenta++;
+  function logTreatment(isPending) {
+    const inspection = findInspection(state.treatmentInspectionId);
+    const input = byId("treatment-action");
+    const text = input.value.trim();
+    if (!setInputError("treatment-action", !isPending && text.length < 3 ? "demo.treatment.actionError" : "")) { return; }
+    inspection.actions.push({ date: new Date(), status: isPending ? "pending" : "done", text: text || null, origin: "treatment" });
+    input.value = "";
+    setMessage("treatment-msg", isPending ? "demo.treatment.pendingSaved" : "demo.treatment.doneSaved");
+    renderTreatment();
   }
-  $("trat-vacio").hidden = cuenta > 0;
-  if (cuenta > 0) {
-    if (!previo || !buscarInsp(previo) || buscarInsp(previo).sev < 0) { previo = Number(sel.options[sel.options.length - 1].value); }
-    sel.value = previo;
-    estado.tratId = previo;
+
+  // Simulated in-memory chat (US36).
+  function addChatMessage(sender, text) {
+    const log = byId("chat-log");
+    const bubble = document.createElement("div");
+    bubble.className = "msg " + (sender === "farmer" ? "msg-me" : "msg-them");
+    bubble.appendChild(document.createTextNode(text));
+    const meta = document.createElement("small");
+    meta.textContent = t(sender === "farmer" ? "demo.chat.you" : "demo.chat.technician") + " · " + window.i18n.formatTime(new Date());
+    bubble.appendChild(meta);
+    log.appendChild(bubble);
+    log.scrollTop = log.scrollHeight;
   }
-}
 
-function pintarTratamiento() {
-  var h = buscarInsp(estado.tratId);
-  $("trat-contenido").hidden = !h;
-  $("trat-registro").hidden = !h;
-  if (!h) { return; }
-  var t = TRATAMIENTO[h.plaga];
-  $("trat-sev").className = "severity " + SEVERIDAD[h.sev].clase;
-  $("trat-sev").textContent = SEVERIDAD[h.sev].icono + " Severidad " + SEVERIDAD[h.sev].nombre.toLowerCase();
-  $("trat-plaga").textContent = h.plaga + " · " + nombreCultivo(h.cultivo);
-  $("trat-prioridad").textContent = h.sev === 3 ? "Prioridad alta: actúa hoy y avisa a tu técnico." : (h.sev === 2 ? "Prioridad media: actúa esta semana." : "Prioridad baja: vigila y aplica manejo integrado.");
-  $("trat-recomendacion").textContent = t.recomendacion;
-  var mip = $("trat-mip");
-  mip.hidden = h.sev !== 1;
-  mip.innerHTML = "<strong>Manejo integrado para casos leves.</strong> " + t.mip + " Así reduces el uso innecesario de agroquímicos.";
-  var pasos = $("trat-pasos"); pasos.innerHTML = "";
-  for (var i = 0; i < t.pasos.length; i++) { var li = document.createElement("li"); li.textContent = t.pasos[i]; pasos.appendChild(li); }
-  var d = $("trat-dosis"); d.innerHTML = "";
-  for (var j = 0; j < DOSIS.length; j++) { var l2 = document.createElement("li"); l2.textContent = DOSIS[j]; d.appendChild(l2); }
-  var adv = $("trat-advertencias"); adv.innerHTML = "";
-  for (var k = 0; k < ADVERTENCIAS.length; k++) { var l3 = document.createElement("li"); l3.textContent = ADVERTENCIAS[k]; adv.appendChild(l3); }
-  var est = $("trat-estados"); est.innerHTML = "";
-  var tratamientos = [];
-  for (var m = 0; m < h.acciones.length; m++) { if (h.acciones[m].origen === "tratamiento") { tratamientos.push(h.acciones[m]); } }
-  if (tratamientos.length === 0) { est.innerHTML = "<li>Aún no registraste el tratamiento.</li>"; }
-  for (var n = 0; n < tratamientos.length; n++) { var l4 = document.createElement("li"); l4.textContent = fmt(tratamientos[n].fecha) + " · " + tratamientos[n].estado + ": " + tratamientos[n].texto; est.appendChild(l4); }
-  var btn = $("btn-apoyo");
-  btn.className = h.sev === 3 ? "btn btn-small" : "btn btn-outline btn-small";
-  $("trat-apoyo-ayuda").textContent = h.sev === 3 ? "El caso es crítico: te recomendamos pedir apoyo técnico antes de aplicar." : "Si no estás seguro, pide orientación antes de aplicar.";
-}
+  function technicianReply(text) {
+    const lower = text.toLowerCase();
+    if (/cobre|copper|fungicid|dosis|dose|aplic|apply|spray/.test(lower)) { return t("demo.chat.replyDosage"); }
+    if (/hoy|today|urgen|cr[ií]tic|grave|serious/.test(lower)) { return t("demo.chat.replyUrgent"); }
+    return t("demo.chat.replyDefault");
+  }
 
-function registrarTratamiento(pendiente) {
-  var h = buscarInsp(estado.tratId);
-  var campo = $("trat-accion");
-  var cont = campo.parentNode;
-  if (!pendiente && campo.value.trim().length < 3) { cont.classList.add("invalid"); $("trat-accion-error").textContent = "Cuenta qué hiciste para dejar evidencia."; return; }
-  cont.classList.remove("invalid");
-  var texto = campo.value.trim() || "Tratamiento recomendado por AgroIA";
-  h.acciones.push({ fecha: new Date(), estado: pendiente ? "Pendiente" : "Realizado", texto: texto, origen: "tratamiento" });
-  campo.value = "";
-  $("trat-msg").textContent = pendiente ? "Marcado como pendiente. Te recordaremos mañana en tu agenda." : "Acción registrada con fecha de hoy.";
-  pintarTratamiento();
-}
+  function sendToTechnician(text) {
+    setTimeout(function () { addChatMessage("technician", technicianReply(text)); }, 1100);
+  }
 
-// chat simulado en memoria (US36)
-function agregarMensaje(quien, texto) {
-  var log = $("chat-log");
-  var d = document.createElement("div");
-  d.className = "msg " + (quien === "yo" ? "msg-me" : "msg-them");
-  var hora = new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
-  d.innerHTML = "";
-  d.appendChild(document.createTextNode(texto));
-  var s = document.createElement("small");
-  s.textContent = (quien === "yo" ? "Tú" : "Técnico de campo") + " · " + hora;
-  d.appendChild(s);
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
-}
+  function flushPendingChat() {
+    const pending = state.pendingChat.slice();
+    state.pendingChat = [];
+    pending.forEach(sendToTechnician);
+  }
 
-function respuestaTecnico(texto) {
-  var t = texto.toLowerCase();
-  if (/cobre|fungicida|dosis|aplic/.test(t)) { return "Antes de aplicar, confirma la dosis en la etiqueta y usa guantes y mascarilla. ¿Puedes enviarme otra foto de la zona afectada?"; }
-  if (/hoy|urgente|cr[ií]tic|grave/.test(t)) { return "Entendido, lo veo como prioridad. Voy a coordinar una visita a tu parcela."; }
-  return "Recibido. Revisaré tu diagnóstico y te escribo en unos minutos.";
-}
+  function setupTreatment() {
+    byId("treatment-inspection").addEventListener("change", function () {
+      state.treatmentInspectionId = Number(this.value);
+      setMessage("treatment-msg", null);
+      renderTreatment();
+    });
+    byId("treatment-save-btn").addEventListener("click", function () { logTreatment(false); });
+    byId("treatment-pending-btn").addEventListener("click", function () { logTreatment(true); });
+    byId("support-btn").addEventListener("click", function () {
+      byId("chat").hidden = false;
+      if (!state.isChatOpen) {
+        state.isChatOpen = true;
+        addChatMessage("technician", t("demo.chat.greeting"));
+      }
+      byId("chat-input").focus();
+    });
+    byId("chat-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const input = byId("chat-input");
+      const text = input.value.trim();
+      if (!text) { return; }
+      addChatMessage("farmer", text);
+      input.value = "";
+      if (state.isOnline) {
+        sendToTechnician(text);
+      } else {
+        state.pendingChat.push(text);
+        showToast(t("demo.chat.queuedOffline"));
+      }
+    });
+  }
 
-function enviarAlTecnico(texto) {
-  setTimeout(function () { agregarMensaje("tecnico", respuestaTecnico(texto)); }, 1100);
-}
+  // ---------- 5. COOPERATIVE ----------
+  function filteredMembers() {
+    const season = byId("report-season").value;
+    const crop = byId("report-crop").value;
+    const pest = byId("report-pest").value;
+    return MEMBERS.filter(function (member) {
+      return !(season && member.season !== season) && !(crop && member.crop !== crop) && !(pest && member.pest !== pest);
+    });
+  }
 
-function vaciarChat() {
-  if (estado.chatPend.length === 0) { return; }
-  var pend = estado.chatPend.slice();
-  estado.chatPend = [];
-  for (var i = 0; i < pend.length; i++) { enviarAlTecnico(pend[i]); }
-}
+  function memberName(member) { return t("demo.coop.memberName", { code: member.code, place: member.place }); }
+  function memberPest(member) { return member.cases === 0 ? t("pests.none") : pestName(member.pest); }
 
-function activarTratamiento() {
-  $("trat-inspeccion").addEventListener("change", function () { estado.tratId = Number(this.value); $("trat-msg").textContent = ""; pintarTratamiento(); });
-  $("btn-trat-guardar").addEventListener("click", function () { registrarTratamiento(false); });
-  $("btn-trat-pendiente").addEventListener("click", function () { registrarTratamiento(true); });
-  $("btn-apoyo").addEventListener("click", function () {
-    $("chat").hidden = false;
-    if (!estado.chatAbierto) {
-      estado.chatAbierto = true;
-      agregarMensaje("tecnico", "Hola, soy el técnico de campo de tu cooperativa. Cuéntame qué ves en la parcela.");
+  function renderCooperative() {
+    const members = filteredMembers();
+    let plots = 0;
+    let criticalMembers = 0;
+    MEMBERS.forEach(function (member) {
+      plots += member.plots.length;
+      if (member.severity === 3) { criticalMembers++; }
+    });
+    const kpis = [
+      [MEMBERS.length, "demo.coop.activeMembers"],
+      [plots, "demo.coop.monitoredPlots"],
+      [state.alerts.length, "demo.coop.receivedAlerts"],
+      [criticalMembers, "demo.coop.criticalMembers"]
+    ];
+    byId("kpis").innerHTML = kpis.map(function (kpi) {
+      return "<div class=\"kpi\"><strong>" + kpi[0] + "</strong>" + escapeHtml(t(kpi[1])) + "</div>";
+    }).join("");
+    const body = document.querySelector("#members-table tbody");
+    body.innerHTML = "";
+    members.forEach(function (member) {
+      const row = document.createElement("tr");
+      row.innerHTML = "<td><button type=\"button\" class=\"link-btn\">" + escapeHtml(memberName(member)) + "</button></td>" +
+        "<td>" + escapeHtml(cropName(member.crop)) + "</td><td>" + member.season + "</td>" +
+        "<td>" + escapeHtml(memberPest(member)) + "</td><td>" + member.cases + "</td><td>" + severityChipHtml(member.severity) + "</td>";
+      row.querySelector(".link-btn").addEventListener("click", function () { showMember(member); });
+      body.appendChild(row);
+    });
+    if (members.length === 0) {
+      body.innerHTML = "<tr><td colspan=\"6\">" + escapeHtml(t("demo.coop.noMatch")) + "</td></tr>";
     }
-    $("chat-texto").focus();
-  });
-  $("chat-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var campo = $("chat-texto");
-    var texto = campo.value.trim();
-    if (!texto) { return; }
-    agregarMensaje("yo", texto);
-    campo.value = "";
-    if (estado.online) { enviarAlTecnico(texto); }
-    else { estado.chatPend.push(texto); aviso("Sin conexión: el mensaje se enviará cuando recuperes la señal."); }
-  });
-}
-
-// ---------- 5. COOPERATIVA ----------
-function sociosFiltrados() {
-  var c = $("r-campana").value, cu = $("r-cultivo").value, p = $("r-plaga").value;
-  var lista = [];
-  for (var i = 0; i < SOCIOS.length; i++) {
-    var s = SOCIOS[i];
-    if ((c && s.campana !== c) || (cu && s.cultivo !== cu) || (p && s.plaga !== p)) { continue; }
-    lista.push(s);
+    if (state.selectedMember) { renderMember(state.selectedMember); }
   }
-  return lista;
-}
 
-function pintarCooperativa() {
-  var lista = sociosFiltrados();
-  var parcelas = 0, criticos = 0, casos = 0;
-  for (var i = 0; i < SOCIOS.length; i++) { parcelas += SOCIOS[i].parcelas.length; if (SOCIOS[i].sev === 3) { criticos++; } casos += SOCIOS[i].casos; }
-  var alertasActivas = estado.alertas.length;
-  $("kpis").innerHTML = '<div class="kpi"><strong>' + SOCIOS.length + "</strong>Socios activos</div>" +
-    '<div class="kpi"><strong>' + parcelas + "</strong>Parcelas monitoreadas</div>" +
-    '<div class="kpi"><strong>' + alertasActivas + "</strong>Alertas recibidas en la demo</div>" +
-    '<div class="kpi"><strong>' + criticos + "</strong>Socios con casos críticos</div>";
-  var tbody = document.querySelector("#tabla-socios tbody");
-  tbody.innerHTML = "";
-  for (var j = 0; j < lista.length; j++) {
-    var s = lista[j];
-    var tr = document.createElement("tr");
-    var sev = SEVERIDAD[s.sev];
-    tr.innerHTML = '<td><button type="button" class="link-btn" data-socio="' + SOCIOS.indexOf(s) + '">' + s.nombre + "</button></td><td>" + nombreCultivo(s.cultivo) + "</td><td>" + s.campana + "</td><td>" + (s.casos === 0 ? "Ninguna" : s.plaga) + "</td><td>" + s.casos + '</td><td><span class="severity ' + sev.clase + '">' + sev.icono + " " + sev.nombre + "</span></td>";
-    tbody.appendChild(tr);
+  function renderMember(member) {
+    byId("member-name").textContent = memberName(member);
+    byId("member-summary").textContent = t("demo.coop.summary", {
+      crop: cropName(member.crop), season: member.season, cases: member.cases, pest: memberPest(member).toLowerCase()
+    });
+    fillList("member-plots", member.plots.map(function (plot) {
+      return t("demo.coop.plotItem", { name: plot.name, hectares: plot.hectares, crop: cropName(member.crop).toLowerCase() });
+    }));
   }
-  if (lista.length === 0) { tbody.innerHTML = '<tr><td colspan="6">Ningún socio coincide con los filtros.</td></tr>'; }
-  var botones = tbody.querySelectorAll(".link-btn");
-  for (var k = 0; k < botones.length; k++) {
-    botones[k].addEventListener("click", function () { verSocio(SOCIOS[Number(this.getAttribute("data-socio"))]); });
+
+  function showMember(member) {
+    state.selectedMember = member;
+    byId("member-detail").hidden = false;
+    renderMember(member);
+    byId("member-detail").focus();
+    scrollIntoViewIfNeeded(byId("member-detail"));
   }
-}
 
-function verSocio(s) {
-  $("socio-detalle").hidden = false;
-  $("socio-nombre").textContent = s.nombre;
-  $("socio-resumen").textContent = nombreCultivo(s.cultivo) + " · campaña " + s.campana + " · " + s.casos + " caso(s) de " + (s.casos === 0 ? "ninguna plaga" : s.plaga.toLowerCase()) + ".";
-  var ul = $("socio-parcelas"); ul.innerHTML = "";
-  for (var i = 0; i < s.parcelas.length; i++) { var li = document.createElement("li"); li.textContent = s.parcelas[i]; ul.appendChild(li); }
-  $("socio-detalle").scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
+  function csvCell(value) { return "\"" + String(value).replace(/"/g, "\"\"") + "\""; }
 
-function exportarReporte() {
-  var lista = sociosFiltrados();
-  var filas = ["Socio,Cultivo,Campaña,Plaga,Casos,Severidad"];
-  for (var i = 0; i < lista.length; i++) {
-    var s = lista[i];
-    filas.push('"' + s.nombre + '",' + nombreCultivo(s.cultivo) + "," + s.campana + "," + s.plaga + "," + s.casos + "," + SEVERIDAD[s.sev].nombre);
+  function exportReport() {
+    const members = filteredMembers();
+    const rows = [t("demo.coop.csvHeader")];
+    members.forEach(function (member) {
+      rows.push([memberName(member), cropName(member.crop), member.season, memberPest(member), member.cases, severityName(member.severity)].map(csvCell).join(","));
+    });
+    const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = t("demo.coop.csvFileName");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setMessage("export-msg", { key: "demo.coop.exported", params: { count: members.length } });
   }
-  var blob = new Blob(["﻿" + filas.join("\n")], { type: "text/csv;charset=utf-8" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url; a.download = "reporte-agroia.csv";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  $("msg-exportar").textContent = "Reporte exportado: " + lista.length + " fila(s).";
-}
 
-function activarCooperativa() {
-  var ids = ["r-campana", "r-cultivo", "r-plaga"];
-  for (var i = 0; i < ids.length; i++) { $(ids[i]).addEventListener("change", function () { $("msg-exportar").textContent = ""; pintarCooperativa(); }); }
-  $("btn-exportar").addEventListener("click", exportarReporte);
-}
+  function setupCooperative() {
+    ["report-season", "report-crop", "report-pest"].forEach(function (id) {
+      byId(id).addEventListener("change", function () {
+        setMessage("export-msg", null);
+        renderCooperative();
+      });
+    });
+    byId("export-btn").addEventListener("click", exportReport);
+  }
 
-// ---------- arranque ----------
-document.addEventListener("DOMContentLoaded", function () {
-  cargarEjemplos();
-  pintarMuestras();
-  activarPestañas();
-  activarConexion();
-  activarCamara();
-  activarFoto();
-  activarHistorial();
-  activarAlertas();
-  activarTratamiento();
-  activarCooperativa();
-  $("btn-analizar").addEventListener("click", analizar);
-  $("btn-guardar").addEventListener("click", guardarDiagnostico);
-  $("chk-gps").addEventListener("change", textoGPS);
-  // lectura en voz alta del resultado (accesibilidad para personas con poca lectoescritura)
-  $("btn-escuchar").addEventListener("click", function () {
-    if (!("speechSynthesis" in window)) { aviso("Tu navegador no puede leer en voz alta."); return; }
-    var voz = new SpeechSynthesisUtterance($("res-plaga").textContent + ". " + $("res-detalle").textContent + " " + $("res-confianza").textContent);
-    voz.lang = "es-PE";
-    voz.rate = 0.9;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(voz);
+  // ---------- read aloud (inclusion: users with limited literacy) ----------
+  function setupReadAloud() {
+    byId("listen-btn").addEventListener("click", function () {
+      if (!("speechSynthesis" in window)) { showToast(t("demo.result.speechUnsupported")); return; }
+      const utterance = new SpeechSynthesisUtterance(
+        byId("result-pest").textContent + ". " + byId("result-detail").textContent + " " + byId("result-confidence").textContent
+      );
+      utterance.lang = window.i18n.getSpeechLocale();
+      utterance.rate = 0.9;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+
+  // ---------- start ----------
+  document.addEventListener("DOMContentLoaded", function () {
+    loadExampleInspections();
+    renderSamples();
+    const goToTab = setupTabs();
+    setupConnection();
+    setupCamera();
+    setupPhoto();
+    setupHistory();
+    setupAlerts();
+    setupTreatment();
+    setupCooperative();
+    setupReadAloud();
+    byId("analyze-btn").addEventListener("click", analyzePhoto);
+    byId("save-btn").addEventListener("click", saveDiagnosis);
+    byId("gps-check").addEventListener("change", renderGpsText);
+    byId("see-treatment-btn").addEventListener("click", function () {
+      const sample = state.result;
+      if (!sample || sample.confidence < INCONCLUSIVE_CONFIDENCE) { return; }
+      if (!state.isSaved) { saveDiagnosis(); }
+      goToTab("tab-treatment");
+    });
+    renderAll();
   });
-  $("btn-ver-tratamiento").addEventListener("click", function () {
-    var m = estado.resultado;
-    if (!m || m.conf < 60) { return; }
-    if (!estado.guardado) { guardarDiagnostico(); }
-    window.irAPestaña("tab-tratamiento");
+
+  // Dynamic content is rebuilt in the new language.
+  document.addEventListener("i18n:change", function () {
+    if (!byId("sample-grid")) { return; }
+    renderSamples();
+    renderResult();
+    const image = byId("viewer-image");
+    if (!image.hidden && state.sample) {
+      image.alt = state.sample.id === 0 ? t("demo.photo.uploadedAlt") : t("demo.photo.sampleAlt", { name: t("demo.samples." + state.sample.nameKey) });
+    }
+    renderAll();
   });
-  refrescar();
-});
+})();
