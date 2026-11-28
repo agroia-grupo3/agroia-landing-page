@@ -77,11 +77,12 @@ main:focus { outline: none; }
 
 /* ---------- Header ---------- */
 .header { background: var(--white); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
-.header .container { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; flex-wrap: wrap; }
+.top-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-bar .container { display: flex; justify-content: flex-end; padding-top: 4px; padding-bottom: 4px; }
+.header-main { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.2rem; color: var(--ink); text-decoration: none; min-height: 48px; }
 .brand img { width: auto; height: 32px; }
-.header-tools { display: flex; align-items: center; gap: 8px; order: 3; }
-.preferences { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.preferences { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--white); }
 .pref-btn {
   background: var(--white); color: var(--ink); border: 0; border-left: 1px solid var(--line);
   min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-weight: 600; font-size: 0.875rem; cursor: pointer;
@@ -89,7 +90,7 @@ main:focus { outline: none; }
 .pref-btn:first-child { border-left: 0; }
 .pref-btn:hover { background: var(--primary-light); }
 .pref-btn[aria-pressed="true"] { background: var(--primary); color: var(--white); }
-.nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; order: 2; }
+.nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .nav a { color: var(--ink); text-decoration: none; padding: 12px; border-radius: 8px; font-size: 0.95rem; }
 .nav a:hover { background: var(--primary-light); }
 .nav a.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
@@ -113,7 +114,7 @@ main:focus { outline: none; }
 .hero .container { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
 .hero-image { border-radius: 12px; width: 100%; height: 320px; object-fit: cover; }
 
-[id] { scroll-margin-top: 80px; }
+[id] { scroll-margin-top: 130px; }
 
 /* ---------- Cards and grids ---------- */
 .grid { display: grid; gap: 16px; }
@@ -164,11 +165,10 @@ input[type="text"], input[type="email"], input[type="tel"], input[type="date"], 
 @media (max-width: 800px) {
   .hero .container, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .hero-image { height: 220px; }
-  .header-tools { order: 2; }
   .menu-btn { display: block; }
-  .nav { display: none; width: 100%; flex-direction: column; align-items: stretch; order: 3; padding-bottom: 8px; }
+  .nav { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 8px; }
   .nav.open { display: flex; }
-  .header .container { padding-top: 8px; padding-bottom: 8px; }
+  .header-main { padding-top: 4px; padding-bottom: 4px; }
   .section { padding: 32px 0; }
 }
 

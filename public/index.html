@@ -19,17 +19,19 @@
   <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Saltar al contenido</a>
 
   <header class="header">
-    <div class="container">
-      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="" width="36" height="32">AgroIA</a>
-      <div class="header-tools">
+    <div class="top-bar">
+      <div class="container">
         <div class="preferences" role="group" data-i18n-attr="aria-label:prefs.label" aria-label="Preferencias de visualización">
           <button class="pref-btn" type="button" data-lang="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
           <button class="pref-btn" type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
           <button class="pref-btn" type="button" data-lang="qu" lang="qu" aria-pressed="false" aria-label="Runasimi (quechua)">QU</button>
           <button class="pref-btn" type="button" id="large-text-btn" aria-pressed="false" data-i18n-attr="aria-label:prefs.largeText;title:prefs.largeText" aria-label="Texto grande" title="Texto grande">A+</button>
         </div>
-        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-i18n="nav.menu">Menú</button>
       </div>
+    </div>
+    <div class="container header-main">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="" width="36" height="32">AgroIA</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-i18n="nav.menu">Menú</button>
       <nav class="nav" id="main-nav" data-i18n-attr="aria-label:nav.label" aria-label="Principal">
         <a href="#how-it-works" data-i18n="nav.howItWorks">Cómo funciona</a>
         <a href="#detection" data-i18n="nav.detection">Qué detecta</a>
