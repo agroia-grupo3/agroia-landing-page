@@ -1,209 +1,253 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>AgroIA | Detecta a tiempo las plagas de tu cultivo, sin internet</title>
-  <meta name="description" content="AgroIA ayuda a productores y cooperativas de café y cacao a detectar plagas con el celular, incluso sin internet.">
+  <title data-i18n="meta.home.title">AgroIA | Detecta a tiempo las plagas de tu cultivo, sin internet</title>
+  <meta name="description" data-i18n-attr="content:meta.home.description" content="AgroIA ayuda a productores y cooperativas de café y cacao a detectar plagas con el celular, incluso sin internet.">
+  <link rel="alternate" hreflang="es" href="https://agroia-grupo3.github.io/agroia-landing-page/?lang=es">
+  <link rel="alternate" hreflang="en" href="https://agroia-grupo3.github.io/agroia-landing-page/?lang=en">
+  <link rel="alternate" hreflang="qu" href="https://agroia-grupo3.github.io/agroia-landing-page/?lang=qu">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="assets/styles/styles.css">
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Saltar al contenido</a>
+
   <header class="header">
-    <div class="container">
-      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="">AgroIA</a>
-      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menú</button>
-      <nav class="nav" id="nav" aria-label="Principal">
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#detecta">Qué detecta</a>
-        <a href="#casos">Casos de uso</a>
-        <a href="#planes">Planes</a>
-        <a href="#preguntas">Preguntas</a>
-        <a href="demo.html">Demo interactiva</a>
-        <a href="#demo">Demostración</a>
+    <div class="top-bar">
+      <div class="container">
+        <div class="preferences" role="group" data-i18n-attr="aria-label:prefs.label" aria-label="Preferencias de visualización">
+          <button class="pref-btn" type="button" data-lang="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
+          <button class="pref-btn" type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+          <button class="pref-btn" type="button" data-lang="qu" lang="qu" aria-pressed="false" aria-label="Runasimi (quechua)">QU</button>
+          <button class="pref-btn" type="button" id="large-text-btn" aria-pressed="false" data-i18n-attr="aria-label:prefs.largeText;title:prefs.largeText" aria-label="Texto grande" title="Texto grande">A+</button>
+        </div>
+      </div>
+    </div>
+    <div class="container header-main">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="" width="36" height="32">AgroIA</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-i18n="nav.menu">Menú</button>
+      <nav class="nav" id="main-nav" data-i18n-attr="aria-label:nav.label" aria-label="Principal">
+        <a href="#how-it-works" data-i18n="nav.howItWorks">Cómo funciona</a>
+        <a href="#detection" data-i18n="nav.detection">Qué detecta</a>
+        <a href="#use-cases" data-i18n="nav.useCases">Casos de uso</a>
+        <a href="#plans" data-i18n="nav.plans">Planes</a>
+        <a href="#faq" data-i18n="nav.faq">Preguntas</a>
+        <a href="demo.html" data-i18n="nav.interactiveDemo">Demo interactiva</a>
+        <a href="#request-demo" data-i18n="nav.requestDemo">Solicitar demostración</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <!-- US45: propuesta de valor -->
-    <section class="hero">
+  <main id="main-content" tabindex="-1">
+    <!-- US45: value proposition -->
+    <section class="hero" aria-labelledby="hero-title">
       <div class="container">
         <div>
-          <p class="eyebrow">Café y cacao · San Martín</p>
-          <h1>Detecta a tiempo las plagas de tu cultivo, sin internet</h1>
-          <p class="muted">Fotografía la hoja o el fruto y AgroIA te dice qué tiene y qué hacer, en tu celular. Pensado para cooperativas y productores de cacao y café.</p>
+          <p class="eyebrow" data-i18n="home.hero.eyebrow">Café y cacao · San Martín</p>
+          <h1 id="hero-title" data-i18n="home.hero.title">Detecta a tiempo las plagas de tu cultivo, sin internet</h1>
+          <p class="muted" data-i18n="home.hero.text">Fotografía la hoja o el fruto y AgroIA te dice qué tiene y qué hacer, en tu celular. Pensado para cooperativas y productores de cacao y café.</p>
           <div class="btn-row">
-            <a class="btn" href="#demo">Solicitar demostración</a>
-            <a class="btn btn-outline" href="#como-funciona">Ver cómo funciona</a>
-            <a class="btn btn-outline" href="demo.html">Probar la demo</a>
+            <a class="btn" href="#request-demo" data-i18n="home.hero.requestDemo">Solicitar demostración</a>
+            <a class="btn btn-outline" href="#how-it-works" data-i18n="home.hero.seeHow">Ver cómo funciona</a>
+            <a class="btn btn-outline" href="demo.html" data-i18n="home.hero.tryDemo">Probar la demo</a>
           </div>
         </div>
-        <img src="assets/images/hero.jpg" alt="Mazorca de cacao con polvo blanco de moniliasis">
+        <img class="hero-image" src="assets/images/hero.jpg" width="900" height="900" data-i18n-attr="alt:home.hero.imageAlt" alt="Mazorca de cacao con polvo blanco de moniliasis">
       </div>
     </section>
 
-    <section class="section section-white" id="como-funciona">
+    <section class="section section-white" id="how-it-works" aria-labelledby="how-title">
       <div class="container center">
-        <p class="eyebrow">Cómo funciona</p>
-        <h2>Tres pasos, sin conexión a internet</h2>
-        <div class="grid grid-3" style="text-align:left; margin-top:24px;">
-          <div class="card"><span class="step-number">1</span><h3>Toma la foto</h3><p class="muted">Fotografía la hoja o el fruto con tu celular.</p></div>
-          <div class="card"><span class="step-number">2</span><h3>Analiza en tu celular</h3><p class="muted">El análisis corre en el teléfono. No necesita internet.</p></div>
-          <div class="card"><span class="step-number">3</span><h3>Avisa a tu cooperativa</h3><p class="muted">Si el caso es serio, la alerta se envía a tu cooperativa y a tu técnico apenas haya señal.</p></div>
-        </div>
+        <p class="eyebrow" data-i18n="home.how.eyebrow">Cómo funciona</p>
+        <h2 id="how-title" data-i18n="home.how.title">Tres pasos, sin conexión a internet</h2>
+        <ol class="grid grid-3 card-list">
+          <li class="card"><span class="step-number" aria-hidden="true">1</span><h3 data-i18n="home.how.step1Title">Toma la foto</h3><p class="muted" data-i18n="home.how.step1Text">Fotografía la hoja o el fruto con tu celular.</p></li>
+          <li class="card"><span class="step-number" aria-hidden="true">2</span><h3 data-i18n="home.how.step2Title">Analiza en tu celular</h3><p class="muted" data-i18n="home.how.step2Text">El análisis corre en el teléfono. No necesita internet.</p></li>
+          <li class="card"><span class="step-number" aria-hidden="true">3</span><h3 data-i18n="home.how.step3Title">Avisa a tu cooperativa</h3><p class="muted" data-i18n="home.how.step3Text">Si el caso es serio, la alerta se envía a tu cooperativa y a tu técnico apenas haya señal.</p></li>
+        </ol>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" aria-labelledby="benefits-title">
       <div class="container center">
-        <p class="eyebrow">Beneficios</p>
-        <h2>Funciona sin internet y a pleno sol</h2>
-        <div class="grid grid-4" style="text-align:left; margin-top:24px;">
-          <div class="card"><h3>Sin internet</h3><p class="muted">El diagnóstico no depende de la señal.</p></div>
-          <div class="card"><h3>Resultado en segundos</h3><p class="muted">Sabes qué tiene tu planta al instante.</p></div>
-          <div class="card"><h3>Historial para certificaciones</h3><p class="muted">Cada inspección queda registrada.</p></div>
-          <div class="card"><h3>Alertas a tiempo</h3><p class="muted">Tu cooperativa actúa antes de que se pierda la cosecha.</p></div>
-        </div>
+        <p class="eyebrow" data-i18n="home.benefits.eyebrow">Beneficios</p>
+        <h2 id="benefits-title" data-i18n="home.benefits.title">Funciona sin internet y a pleno sol</h2>
+        <ul class="grid grid-4 card-list">
+          <li class="card"><h3 data-i18n="home.benefits.offlineTitle">Sin internet</h3><p class="muted" data-i18n="home.benefits.offlineText">El diagnóstico no depende de la señal.</p></li>
+          <li class="card"><h3 data-i18n="home.benefits.fastTitle">Resultado en segundos</h3><p class="muted" data-i18n="home.benefits.fastText">Sabes qué tiene tu planta al instante.</p></li>
+          <li class="card"><h3 data-i18n="home.benefits.historyTitle">Historial para certificaciones</h3><p class="muted" data-i18n="home.benefits.historyText">Cada inspección queda registrada.</p></li>
+          <li class="card"><h3 data-i18n="home.benefits.alertsTitle">Alertas a tiempo</h3><p class="muted" data-i18n="home.benefits.alertsText">Tu cooperativa actúa antes de que se pierda la cosecha.</p></li>
+        </ul>
       </div>
     </section>
 
-    <section class="section" id="detecta">
+    <section class="section" id="detection" aria-labelledby="detection-title">
       <div class="container center">
-        <p class="eyebrow">Qué detecta</p>
-        <h2>Las plagas que más pérdidas causan</h2>
-        <div class="grid grid-3" style="text-align:left; margin-top:24px;">
-          <div class="card"><img class="card-photo" src="assets/images/moniliasis.jpg" alt="Mazorca de cacao cubierta de polvo blanco por moniliasis"><h3>Moniliasis</h3><p class="muted">Polvo blanco sobre la mazorca de cacao. Avanza rápido si no se retira a tiempo.</p></div>
-          <div class="card"><img class="card-photo" src="assets/images/mazorca-negra.jpg" alt="Mazorca de cacao con manchas oscuras de mazorca negra"><h3>Mazorca negra</h3><p class="muted">Manchas oscuras que se extienden por el fruto del cacao.</p></div>
-          <div class="card"><img class="card-photo" src="assets/images/roya.jpg" alt="Hoja de café con polvo anaranjado de roya"><h3>Roya del café</h3><p class="muted">Polvo anaranjado en el envés de la hoja del cafeto.</p></div>
-        </div>
-        <p class="muted small" style="margin-top:12px;">Fotografías de Wikimedia Commons (Scot Nelson, CC0; Smartse, CC BY-SA 3.0).</p>
+        <p class="eyebrow" data-i18n="home.detection.eyebrow">Qué detecta</p>
+        <h2 id="detection-title" data-i18n="home.detection.title">Las plagas que más pérdidas causan</h2>
+        <ul class="grid grid-3 card-list">
+          <li class="card"><img class="card-photo" src="assets/images/frosty-pod-rot.jpg" width="674" height="900" loading="lazy" data-i18n-attr="alt:home.detection.frostyAlt" alt="Mazorca de cacao cubierta de polvo blanco por moniliasis"><h3 data-i18n="pests.frostyPodRot">Moniliasis</h3><p class="muted" data-i18n="home.detection.frostyText">Polvo blanco sobre la mazorca de cacao. Avanza rápido si no se retira a tiempo.</p></li>
+          <li class="card"><img class="card-photo" src="assets/images/black-pod-rot.jpg" width="900" height="675" loading="lazy" data-i18n-attr="alt:home.detection.blackPodAlt" alt="Mazorca de cacao con manchas oscuras de mazorca negra"><h3 data-i18n="pests.blackPod">Mazorca negra</h3><p class="muted" data-i18n="home.detection.blackPodText">Manchas oscuras que se extienden por el fruto del cacao.</p></li>
+          <li class="card"><img class="card-photo" src="assets/images/coffee-leaf-rust.jpg" width="900" height="675" loading="lazy" data-i18n-attr="alt:home.detection.rustAlt" alt="Hoja de café con polvo anaranjado de roya"><h3 data-i18n="pests.coffeeRust">Roya del café</h3><p class="muted" data-i18n="home.detection.rustText">Polvo anaranjado en el envés de la hoja del cafeto.</p></li>
+        </ul>
+        <p class="muted small spaced-top" data-i18n="home.detection.credits">Fotografías de Wikimedia Commons (Scot Nelson, CC0; Smartse, CC BY-SA 3.0).</p>
       </div>
     </section>
 
-    <!-- US46: casos de uso y testimonio -->
-    <section class="section section-white" id="casos">
+    <!-- US46: use cases and testimonial -->
+    <section class="section section-white" id="use-cases" aria-labelledby="use-cases-title">
       <div class="container">
         <div class="center">
-          <p class="eyebrow">Casos de uso</p>
-          <h2>Pensado para el campo de San Martín</h2>
+          <p class="eyebrow" data-i18n="home.useCases.eyebrow">Casos de uso</p>
+          <h2 id="use-cases-title" data-i18n="home.useCases.title">Pensado para el campo de San Martín</h2>
         </div>
-        <div class="grid grid-2" style="margin-top:24px;">
-          <div class="card"><h3>Productor</h3><p class="muted">Revisa su parcela, sabe qué hacer y guarda lo que aplicó, aunque no tenga señal.</p></div>
-          <div class="card"><h3>Técnico de campo</h3><p class="muted">Registra inspecciones sin libreta; el reporte llega a la cooperativa cuando recupera la señal.</p></div>
-        </div>
-        <div style="margin-top:24px;">
-          <figure class="card" style="margin:0;">
-            <blockquote style="margin:0 0 12px;font-size:1.125rem;">&ldquo;Me parece una herramienta muy práctica porque en el campo no tenemos internet y nos ayudaría a no perder tiempo esperando que llegue el técnico para curar las plantas.&rdquo;</blockquote>
-            <figcaption class="muted small"><strong>Christian Farid Araníbar Calderón</strong>, productor de cacao (10 ha), Ledoy, Mariscal Cáceres, San Martín</figcaption>
-          </figure>
-        </div>
+        <ul class="grid grid-2 card-list">
+          <li class="card"><h3 data-i18n="home.useCases.farmerTitle">Productor</h3><p class="muted" data-i18n="home.useCases.farmerText">Revisa su parcela, sabe qué hacer y guarda lo que aplicó, aunque no tenga señal.</p></li>
+          <li class="card"><h3 data-i18n="home.useCases.technicianTitle">Técnico de campo</h3><p class="muted" data-i18n="home.useCases.technicianText">Registra inspecciones sin libreta; el reporte llega a la cooperativa cuando recupera la señal.</p></li>
+        </ul>
+        <figure class="card testimonial">
+          <blockquote>
+            <p data-i18n="home.useCases.quote">&ldquo;Me parece una herramienta muy práctica porque en el campo no tenemos internet y nos ayudaría a no perder tiempo esperando que llegue el técnico para curar las plantas.&rdquo;</p>
+          </blockquote>
+          <figcaption class="muted small"><strong>Christian Farid Araníbar Calderón</strong>, <span data-i18n="home.useCases.quoteAuthor">productor de cacao (10 ha), Ledoy, Mariscal Cáceres, San Martín</span></figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- US47: planes -->
-    <section class="section section-green" id="planes">
+    <!-- US47: plans -->
+    <section class="section section-green" id="plans" aria-labelledby="plans-title">
       <div class="container center">
-        <p class="eyebrow">Planes</p>
-        <h2>Un plan para cada necesidad</h2>
-        <p class="muted">Elige según el tamaño de tu organización.</p>
-        <div class="grid grid-2" style="text-align:left; max-width:760px; margin: 24px auto 0;">
-          <div class="card">
-            <h3>Plan Productor</h3>
-            <p class="price">Gratis</p>
-            <p class="muted small">Suscripción para productores</p>
-            <ul class="plan-list"><li>Diagnóstico sin conexión</li><li>Historial de tus parcelas</li><li>Alertas a tu cooperativa</li></ul>
-            <a class="btn" href="#demo">Contactar ventas</a>
-          </div>
-          <div class="card">
-            <h3>Plan Cooperativa</h3>
-            <p class="price">Negociable</p>
-            <p class="muted small">Precio según el tamaño de la cooperativa</p>
-            <ul class="plan-list"><li>Todo lo del Plan Productor</li><li>Panel de socios y reportes</li><li>Mapa de calor del territorio</li></ul>
-            <a class="btn" href="#demo">Contactar ventas</a>
-          </div>
+        <p class="eyebrow" data-i18n="home.plans.eyebrow">Planes</p>
+        <h2 id="plans-title" data-i18n="home.plans.title">Un plan para cada necesidad</h2>
+        <p class="muted" data-i18n="home.plans.subtitle">Elige según el tamaño de tu organización.</p>
+        <div class="grid grid-2 plans-grid">
+          <article class="card" aria-labelledby="plan-farmer-title">
+            <h3 id="plan-farmer-title" data-i18n="home.plans.farmerName">Plan Productor</h3>
+            <p class="price" data-i18n="home.plans.farmerPrice">Gratis</p>
+            <p class="muted small" data-i18n="home.plans.farmerNote">Suscripción para productores</p>
+            <ul class="plan-list">
+              <li data-i18n="home.plans.farmerFeature1">Diagnóstico sin conexión</li>
+              <li data-i18n="home.plans.farmerFeature2">Historial de tus parcelas</li>
+              <li data-i18n="home.plans.farmerFeature3">Alertas a tu cooperativa</li>
+            </ul>
+            <a class="btn" href="#request-demo" data-i18n="home.plans.contactSales">Contactar ventas</a>
+          </article>
+          <article class="card" aria-labelledby="plan-coop-title">
+            <h3 id="plan-coop-title" data-i18n="home.plans.coopName">Plan Cooperativa</h3>
+            <p class="price" data-i18n="home.plans.coopPrice">Negociable</p>
+            <p class="muted small" data-i18n="home.plans.coopNote">Precio según el tamaño de la cooperativa</p>
+            <ul class="plan-list">
+              <li data-i18n="home.plans.coopFeature1">Todo lo del Plan Productor</li>
+              <li data-i18n="home.plans.coopFeature2">Panel de socios y reportes</li>
+              <li data-i18n="home.plans.coopFeature3">Mapa de calor del territorio</li>
+            </ul>
+            <a class="btn" href="#request-demo" data-i18n="home.plans.contactSales">Contactar ventas</a>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- US49: ficha tecnica -->
-    <section class="section">
+    <!-- US49: datasheet -->
+    <section class="section" aria-labelledby="datasheet-title">
       <div class="container">
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
-          <div><h3 style="margin:0;">Ficha técnica de AgroIA (PDF)</h3><p class="muted small" style="margin:0;">Características del producto para compartir con tu directiva.</p></div>
-          <a class="btn" href="assets/docs/ficha-tecnica-agroia.pdf" download>Descargar ficha técnica</a>
+        <div class="card datasheet">
+          <div>
+            <h2 class="h3" id="datasheet-title" data-i18n="home.datasheet.title">Ficha técnica de AgroIA (PDF)</h2>
+            <p class="muted small" data-i18n="home.datasheet.text">Características del producto para compartir con tu directiva.</p>
+          </div>
+          <a class="btn" href="assets/docs/agroia-datasheet.pdf" download data-i18n="home.datasheet.download">Descargar ficha técnica</a>
         </div>
       </div>
     </section>
 
-    <!-- US52: preguntas frecuentes -->
-    <section class="section section-white" id="preguntas">
-      <div class="container" style="max-width:800px;">
+    <!-- US52: frequently asked questions -->
+    <section class="section section-white" id="faq" aria-labelledby="faq-title">
+      <div class="container narrow">
         <div class="center">
-          <p class="eyebrow">Preguntas frecuentes</p>
-          <h2>Resolvamos tus dudas</h2>
+          <p class="eyebrow" data-i18n="home.faq.eyebrow">Preguntas frecuentes</p>
+          <h2 id="faq-title" data-i18n="home.faq.title">Resolvamos tus dudas</h2>
         </div>
-        <details open><summary>¿Funciona sin internet?</summary><p>Sí. El análisis se hace en tu celular. La señal solo se usa para enviar las alertas y sincronizar el historial.</p></details>
-        <details><summary>¿Quién ve mis fotos?</summary><p>Las fotos se quedan en tu celular. A la cooperativa solo se envía el resultado de las alertas que tú configuras.</p></details>
-        <details><summary>¿Cuánto cuesta?</summary><p>Hay un plan gratuito para productores y una licencia para cooperativas con precio negociable según su tamaño. Pide una demostración y te enviamos la propuesta.</p></details>
-        <details><summary>¿Reemplaza al técnico?</summary><p>No. AgroIA orienta y avisa a tiempo, pero la dosis y el tratamiento se confirman con tu técnico de campo.</p></details>
+        <details open><summary data-i18n="home.faq.q1">¿Funciona sin internet?</summary><p data-i18n="home.faq.a1">Sí. El análisis se hace en tu celular. La señal solo se usa para enviar las alertas y sincronizar el historial.</p></details>
+        <details><summary data-i18n="home.faq.q2">¿Quién ve mis fotos?</summary><p data-i18n="home.faq.a2">Las fotos se quedan en tu celular. A la cooperativa solo se envía el resultado de las alertas que tú configuras.</p></details>
+        <details><summary data-i18n="home.faq.q3">¿Cuánto cuesta?</summary><p data-i18n="home.faq.a3">Hay un plan gratuito para productores y una licencia para cooperativas con precio negociable según su tamaño. Pide una demostración y te enviamos la propuesta.</p></details>
+        <details><summary data-i18n="home.faq.q4">¿Reemplaza al técnico?</summary><p data-i18n="home.faq.a4">No. AgroIA orienta y avisa a tiempo, pero la dosis y el tratamiento se confirman con tu técnico de campo.</p></details>
+        <details><summary data-i18n="home.faq.q5">¿Está disponible en otros idiomas?</summary><p data-i18n="home.faq.a5">Sí. Esta página está en español e inglés; elige el idioma con los botones ES y EN de la parte superior. El botón A+ agranda el texto.</p></details>
       </div>
     </section>
 
-    <!-- US48: solicitar demo -->
-    <section class="section" id="demo">
+    <!-- US48: request a demo -->
+    <section class="section" id="request-demo" aria-labelledby="request-demo-title">
       <div class="container">
-        <h2>Solicita una demostración</h2>
-        <p class="muted">Los campos con * son obligatorios.</p>
-        <form class="form" id="form-demo" novalidate>
-          <div class="field"><label for="nombre">Nombre completo *</label><input type="text" id="nombre" name="nombre" placeholder="Ej.: Carlos Mendoza Ruiz"><div class="error-msg"></div></div>
-          <div class="field"><label for="cooperativa">Cooperativa *</label><input type="text" id="cooperativa" name="cooperativa" placeholder="Nombre de tu cooperativa"><div class="error-msg"></div></div>
-          <div class="field"><label for="correo">Correo electrónico *</label><input type="email" id="correo" name="correo" placeholder="nombre@correo.com"><div class="error-msg"></div></div>
-          <div class="field"><label for="telefono">Teléfono</label><input type="tel" id="telefono" name="telefono" placeholder="9 dígitos"><div class="error-msg"></div></div>
-          <button class="btn" type="submit">Enviar solicitud</button>
+        <h2 id="request-demo-title" data-i18n="home.demoForm.title">Solicita una demostración</h2>
+        <p class="muted" id="demo-form-hint" data-i18n="home.demoForm.requiredHint">Los campos con * son obligatorios.</p>
+        <form class="form" id="demo-form" novalidate aria-describedby="demo-form-hint">
+          <div class="field">
+            <label for="full-name" data-i18n="home.demoForm.fullName">Nombre completo *</label>
+            <input type="text" id="full-name" name="fullName" autocomplete="name" required aria-describedby="full-name-error" data-i18n-attr="placeholder:home.demoForm.fullNamePlaceholder" placeholder="Ej.: Carlos Mendoza Ruiz">
+            <p class="error-msg" id="full-name-error"></p>
+          </div>
+          <div class="field">
+            <label for="cooperative" data-i18n="home.demoForm.cooperative">Cooperativa *</label>
+            <input type="text" id="cooperative" name="cooperative" autocomplete="organization" required aria-describedby="cooperative-error" data-i18n-attr="placeholder:home.demoForm.cooperativePlaceholder" placeholder="Nombre de tu cooperativa">
+            <p class="error-msg" id="cooperative-error"></p>
+          </div>
+          <div class="field">
+            <label for="email" data-i18n="home.demoForm.email">Correo electrónico *</label>
+            <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error" data-i18n-attr="placeholder:home.demoForm.emailPlaceholder" placeholder="nombre@correo.com">
+            <p class="error-msg" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="phone" data-i18n="home.demoForm.phone">Teléfono</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="numeric" aria-describedby="phone-error" data-i18n-attr="placeholder:home.demoForm.phonePlaceholder" placeholder="9 dígitos">
+            <p class="error-msg" id="phone-error"></p>
+          </div>
+          <button class="btn" type="submit" data-i18n="home.demoForm.submit">Enviar solicitud</button>
         </form>
-        <div class="success-box" id="demo-ok" role="status">Solicitud enviada. Nuestro equipo te escribirá para coordinar la demostración.</div>
+        <p class="success-box" id="demo-success" role="status"></p>
       </div>
     </section>
 
-    <!-- US51: boletin -->
-    <section class="section section-white">
+    <!-- US51: newsletter -->
+    <section class="section section-white" aria-labelledby="newsletter-title">
       <div class="container">
-        <h3>Recibe novedades de AgroIA</h3>
-        <form class="form" id="form-news" novalidate>
-          <div class="field"><label for="correo-news">Correo electrónico *</label><input type="email" id="correo-news" name="correo" placeholder="nombre@correo.com"><div class="error-msg"></div></div>
-          <button class="btn btn-outline" type="submit">Suscribirme</button>
+        <h2 class="h3" id="newsletter-title" data-i18n="home.newsletter.title">Recibe novedades de AgroIA</h2>
+        <form class="form" id="newsletter-form" novalidate>
+          <div class="field">
+            <label for="newsletter-email" data-i18n="home.newsletter.email">Correo electrónico *</label>
+            <input type="email" id="newsletter-email" name="email" autocomplete="email" required aria-describedby="newsletter-email-error" data-i18n-attr="placeholder:home.demoForm.emailPlaceholder" placeholder="nombre@correo.com">
+            <p class="error-msg" id="newsletter-email-error"></p>
+          </div>
+          <button class="btn btn-outline" type="submit" data-i18n="home.newsletter.submit">Suscribirme</button>
         </form>
-        <div class="success-box" id="news-ok" role="status">¡Listo! Te avisaremos de las novedades.</div>
+        <p class="success-box" id="newsletter-success" role="status"></p>
       </div>
     </section>
 
-    <section class="cta">
-      <h2>¿Quieres ver AgroIA en tu cooperativa?</h2>
-      <a class="btn" href="#demo">Solicitar demostración</a>
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title" data-i18n="cta.title">¿Quieres ver AgroIA en tu cooperativa?</h2>
+      <a class="btn" href="#request-demo" data-i18n="cta.button">Solicitar demostración</a>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <div>
-        <strong>AgroIA</strong> · Sistema móvil offline-first para café y cacao<br>
-        u201914295@upc.edu.pe
-      </div>
-      <div>
-        <a href="#" aria-label="Facebook de AgroIA">Facebook</a> ·
-        <a href="#" aria-label="Instagram de AgroIA">Instagram</a> ·
-        <a href="#" aria-label="WhatsApp de AgroIA">WhatsApp</a><br>
-        © 2026 AgroIA · UPC · IHC y Tecnologías Móviles
-      </div>
+      <p>
+        <strong>AgroIA</strong> · <span data-i18n="footer.tagline">Sistema móvil offline-first para café y cacao</span><br>
+        <a href="mailto:u201914295@upc.edu.pe">u201914295@upc.edu.pe</a>
+      </p>
+      <p>
+        <span data-i18n="footer.course">© 2026 AgroIA · UPC · IHC y Tecnologías Móviles</span>
+      </p>
     </div>
   </footer>
 
+  <script src="assets/scripts/i18n.js"></script>
   <script src="assets/scripts/main.js"></script>
 </body>
 </html>
-
