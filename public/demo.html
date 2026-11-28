@@ -1,408 +1,432 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>Demo interactiva | AgroIA</title>
-  <meta name="description" content="Prueba en el navegador el flujo principal de AgroIA: diagnóstico simulado, historial, alertas, tratamiento y panel de cooperativa.">
+  <title data-i18n="meta.demo.title">Demo interactiva | AgroIA</title>
+  <meta name="description" data-i18n-attr="content:meta.demo.description" content="Prueba en el navegador el flujo principal de AgroIA: diagnóstico simulado, historial, alertas, tratamiento y panel de cooperativa.">
+  <link rel="alternate" hreflang="es" href="https://agroia-grupo3.github.io/agroia-landing-page/demo.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://agroia-grupo3.github.io/agroia-landing-page/demo.html?lang=en">
+  <link rel="alternate" hreflang="qu" href="https://agroia-grupo3.github.io/agroia-landing-page/demo.html?lang=qu">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="assets/styles/styles.css">
   <link rel="stylesheet" href="assets/styles/demo.css">
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Saltar al contenido</a>
+
   <header class="header">
     <div class="container">
-      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="">AgroIA</a>
-      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menú</button>
-      <nav class="nav" id="nav" aria-label="Principal">
-        <a href="index.html#como-funciona">Cómo funciona</a>
-        <a href="index.html#planes">Planes</a>
-        <a href="index.html#preguntas">Preguntas</a>
-        <a class="active" href="demo.html" aria-current="page">Demo interactiva</a>
-        <a href="index.html#demo">Solicitar demostración</a>
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="" width="36" height="32">AgroIA</a>
+      <div class="header-tools">
+        <div class="preferences" role="group" data-i18n-attr="aria-label:prefs.label" aria-label="Preferencias de visualización">
+          <button class="pref-btn" type="button" data-lang="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
+          <button class="pref-btn" type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+          <button class="pref-btn" type="button" data-lang="qu" lang="qu" aria-pressed="false" aria-label="Runasimi (quechua)">QU</button>
+          <button class="pref-btn" type="button" id="large-text-btn" aria-pressed="false" data-i18n-attr="aria-label:prefs.largeText;title:prefs.largeText" aria-label="Texto grande" title="Texto grande">A+</button>
+        </div>
+        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-i18n="nav.menu">Menú</button>
+      </div>
+      <nav class="nav" id="main-nav" data-i18n-attr="aria-label:nav.label" aria-label="Principal">
+        <a href="index.html#how-it-works" data-i18n="nav.howItWorks">Cómo funciona</a>
+        <a href="index.html#plans" data-i18n="nav.plans">Planes</a>
+        <a href="index.html#faq" data-i18n="nav.faq">Preguntas</a>
+        <a class="active" href="demo.html" aria-current="page" data-i18n="nav.interactiveDemo">Demo interactiva</a>
+        <a href="index.html#request-demo" data-i18n="nav.requestDemo">Solicitar demostración</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero hero-demo">
+  <main id="main-content" tabindex="-1">
+    <section class="hero hero-demo" aria-labelledby="demo-title">
       <div class="container demo-intro">
         <div>
-          <p class="eyebrow">Demo interactiva</p>
-          <h1>Prueba AgroIA como si estuvieras en la parcela</h1>
-          <p class="muted">Toma una foto de muestra, analízala, guarda el diagnóstico, revisa las alertas y registra el tratamiento. Todo ocurre en tu navegador: el análisis es una <strong>simulación</strong> y los datos se borran al recargar la página.</p>
+          <p class="eyebrow" data-i18n="nav.interactiveDemo">Demo interactiva</p>
+          <h1 id="demo-title" data-i18n="demo.intro.title">Prueba AgroIA como si estuvieras en la parcela</h1>
+          <p class="muted" data-i18n-html="demo.intro.text">Toma una foto de muestra, analízala, guarda el diagnóstico, revisa las alertas y registra el tratamiento. Todo ocurre en tu navegador: el análisis es una <strong>simulación</strong> y los datos se borran al recargar la página.</p>
         </div>
-        <div class="status-card" aria-live="polite">
-          <p class="small muted">Estado del celular de la demo</p>
-          <button class="switch" id="btn-conexion" type="button" role="switch" aria-checked="false">
+        <div class="status-card">
+          <p class="small muted" id="connection-caption" data-i18n="demo.connection.caption">Estado del celular de la demo</p>
+          <button class="switch" id="connection-btn" type="button" role="switch" aria-checked="false" aria-describedby="connection-caption">
             <span class="switch-dot" aria-hidden="true"></span>
-            <span id="txt-conexion">Sin conexión</span>
+            <span id="connection-text" data-i18n="demo.connection.offline">Sin conexión</span>
           </button>
-          <p class="small muted" id="txt-cola">Sin envíos pendientes.</p>
+          <p class="small muted" id="queue-text" aria-live="polite"></p>
         </div>
       </div>
     </section>
 
-    <section class="section demo-app">
+    <section class="section demo-app" data-i18n-attr="aria-label:demo.modulesLabel" aria-label="Módulos de la demostración">
       <div class="container">
 
-        <div class="tabs" role="tablist" aria-label="Módulos de la demostración">
-          <button class="tab" role="tab" id="tab-diagnostico" aria-controls="panel-diagnostico" aria-selected="true">1. Escanear</button>
-          <button class="tab" role="tab" id="tab-historial" aria-controls="panel-historial" aria-selected="false" tabindex="-1">2. Historial</button>
-          <button class="tab" role="tab" id="tab-alertas" aria-controls="panel-alertas" aria-selected="false" tabindex="-1">3. Alertas y mapa</button>
-          <button class="tab" role="tab" id="tab-tratamiento" aria-controls="panel-tratamiento" aria-selected="false" tabindex="-1">4. Tratamiento</button>
-          <button class="tab" role="tab" id="tab-cooperativa" aria-controls="panel-cooperativa" aria-selected="false" tabindex="-1">5. Cooperativa</button>
+        <div class="tabs" role="tablist" data-i18n-attr="aria-label:demo.modulesLabel" aria-label="Módulos de la demostración">
+          <button class="tab" type="button" role="tab" id="tab-diagnosis" aria-controls="panel-diagnosis" aria-selected="true" data-i18n="demo.tabs.diagnosis">1. Escanear</button>
+          <button class="tab" type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1" data-i18n="demo.tabs.history">2. Historial</button>
+          <button class="tab" type="button" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="false" tabindex="-1" data-i18n="demo.tabs.alerts">3. Alertas y mapa</button>
+          <button class="tab" type="button" role="tab" id="tab-treatment" aria-controls="panel-treatment" aria-selected="false" tabindex="-1" data-i18n="demo.tabs.treatment">4. Tratamiento</button>
+          <button class="tab" type="button" role="tab" id="tab-cooperative" aria-controls="panel-cooperative" aria-selected="false" tabindex="-1" data-i18n="demo.tabs.cooperative">5. Cooperativa</button>
         </div>
 
-        <!-- ============ 1. DIAGNÓSTICO (EP01: US01 a US10) ============ -->
-        <div class="panel" role="tabpanel" id="panel-diagnostico" aria-labelledby="tab-diagnostico">
-          <div class="steps" aria-label="Pasos del diagnóstico">
-            <span class="step-chip is-current" data-step="1">1 Cultivo</span>
-            <span class="step-chip" data-step="2">2 Cámara</span>
-            <span class="step-chip" data-step="3">3 Foto</span>
-            <span class="step-chip" data-step="4">4 Análisis</span>
-            <span class="step-chip" data-step="5">5 Resultado</span>
-          </div>
+        <!-- ============ 1. DIAGNOSIS (EP01: US01 to US10) ============ -->
+        <div class="panel" role="tabpanel" id="panel-diagnosis" aria-labelledby="tab-diagnosis" tabindex="0">
+          <ol class="steps" data-i18n-attr="aria-label:demo.steps.label" aria-label="Pasos del diagnóstico">
+            <li class="step-chip is-current" data-step="1" aria-current="step" data-i18n="demo.steps.crop">1 Cultivo</li>
+            <li class="step-chip" data-step="2" data-i18n="demo.steps.camera">2 Cámara</li>
+            <li class="step-chip" data-step="3" data-i18n="demo.steps.photo">3 Foto</li>
+            <li class="step-chip" data-step="4" data-i18n="demo.steps.analysis">4 Análisis</li>
+            <li class="step-chip" data-step="5" data-i18n="demo.steps.result">5 Resultado</li>
+          </ol>
 
           <div class="grid grid-2 demo-cols">
             <div>
               <!-- US02 -->
-              <fieldset class="card fieldset" id="bloque-cultivo">
-                <legend>¿Qué cultivo vas a revisar?</legend>
-                <label class="choice"><input type="radio" name="cultivo" value="cacao" checked> Cacao</label>
-                <label class="choice"><input type="radio" name="cultivo" value="cafe"> Café</label>
-                <p class="small muted">El análisis usa el modelo del cultivo que elijas.</p>
+              <fieldset class="card fieldset" id="crop-block">
+                <legend data-i18n="demo.crop.question">¿Qué cultivo vas a revisar?</legend>
+                <label class="choice"><input type="radio" name="crop" value="cocoa" checked> <span data-i18n="crops.cocoa">Cacao</span></label>
+                <label class="choice"><input type="radio" name="crop" value="coffee"> <span data-i18n="crops.coffee">Café</span></label>
+                <p class="small muted" data-i18n="demo.crop.hint">El análisis usa el modelo del cultivo que elijas.</p>
               </fieldset>
 
               <!-- US04 -->
-              <div class="card" id="bloque-camara">
-                <h3>Permiso de la cámara</h3>
-                <p class="muted small">AgroIA usa la cámara solo para fotografiar hojas y frutos. La imagen se queda en tu celular.</p>
+              <div class="card" id="camera-block">
+                <h2 class="h3" data-i18n="demo.camera.title">Permiso de la cámara</h2>
+                <p class="muted small" data-i18n="demo.camera.text">AgroIA usa la cámara solo para fotografiar hojas y frutos. La imagen se queda en tu celular.</p>
                 <div class="btn-row">
-                  <button class="btn btn-small" type="button" id="btn-permitir">Permitir cámara</button>
-                  <button class="btn btn-outline btn-small" type="button" id="btn-denegar">Ahora no</button>
+                  <button class="btn btn-small" type="button" id="allow-camera-btn" data-i18n="demo.camera.allow">Permitir cámara</button>
+                  <button class="btn btn-outline btn-small" type="button" id="deny-camera-btn" data-i18n="demo.camera.deny">Ahora no</button>
                 </div>
-                <p class="small" id="msg-camara" role="status">La cámara aún no está habilitada.</p>
+                <p class="small" id="camera-msg" role="status"></p>
               </div>
 
-              <!-- US01 y US03 -->
-              <div class="card" id="bloque-foto">
-                <h3>Toma o elige una foto</h3>
-                <p class="muted small">Elige una foto de muestra o sube la tuya. Las muestras 4 y 5 tienen defectos a propósito para ver las indicaciones.</p>
-                <div class="sample-grid" id="muestras" role="group" aria-label="Fotos de muestra"></div>
+              <!-- US01 and US03 -->
+              <div class="card" id="photo-block">
+                <h2 class="h3" data-i18n="demo.photo.title">Toma o elige una foto</h2>
+                <p class="muted small" data-i18n="demo.photo.text">Elige una foto de muestra o sube la tuya. Las muestras 4 y 5 tienen defectos a propósito para ver las indicaciones.</p>
+                <div class="sample-grid" id="sample-grid" role="group" data-i18n-attr="aria-label:demo.photo.samplesLabel" aria-label="Fotos de muestra"></div>
                 <div class="field">
-                  <label for="archivo-foto">O sube una foto de tu equipo</label>
-                  <input type="file" id="archivo-foto" accept="image/*">
+                  <label for="photo-file" data-i18n="demo.photo.upload">O sube una foto de tu equipo</label>
+                  <input type="file" id="photo-file" accept="image/*">
                 </div>
-                <ul class="checklist" id="guia-foto" aria-label="Indicaciones para una buena foto">
-                  <li data-guide="encuadre"><span class="dot"></span>Encuadre: la hoja o la mazorca llena el recuadro.</li>
-                  <li data-guide="enfoque"><span class="dot"></span>Enfoque: la imagen está nítida.</li>
-                  <li data-guide="luz"><span class="dot"></span>Luz: sin sombra fuerte ni brillo directo.</li>
+                <ul class="checklist" id="photo-guide" data-i18n-attr="aria-label:demo.photo.guideLabel" aria-label="Indicaciones para una buena foto">
+                  <li data-guide="framing"><span class="dot" aria-hidden="true"></span><span data-i18n="demo.photo.guideFraming">Encuadre: la hoja o la mazorca llena el recuadro.</span></li>
+                  <li data-guide="focus"><span class="dot" aria-hidden="true"></span><span data-i18n="demo.photo.guideFocus">Enfoque: la imagen está nítida.</span></li>
+                  <li data-guide="light"><span class="dot" aria-hidden="true"></span><span data-i18n="demo.photo.guideLight">Luz: sin sombra fuerte ni brillo directo.</span></li>
                 </ul>
-                <p class="error-text" id="msg-foto" role="alert"></p>
+                <p class="error-text" id="photo-msg" role="alert"></p>
               </div>
             </div>
 
             <div>
-              <!-- visor + US05 + US06 -->
+              <!-- viewer + US05 + US06 -->
               <div class="card viewer-card">
-                <h3>Visor</h3>
-                <div class="viewer" id="visor">
-                  <p class="viewer-empty" id="visor-vacio">Elige una foto para verla aquí.</p>
-                  <img id="visor-img" alt="" hidden>
+                <h2 class="h3" data-i18n="demo.viewer.title">Visor</h2>
+                <div class="viewer" id="viewer">
+                  <p class="viewer-empty" id="viewer-empty" data-i18n="demo.viewer.empty">Elige una foto para verla aquí.</p>
+                  <img id="viewer-image" alt="" hidden>
                   <div class="bbox" id="bbox" hidden><span class="bbox-label" id="bbox-label"></span></div>
                 </div>
                 <div class="btn-row">
-                  <button class="btn" type="button" id="btn-analizar" disabled>Analizar en el celular</button>
-                  <button class="btn btn-outline" type="button" id="btn-repetir" hidden>Repetir foto</button>
+                  <button class="btn" type="button" id="analyze-btn" disabled data-i18n="demo.viewer.analyze">Analizar en el celular</button>
+                  <button class="btn btn-outline" type="button" id="retake-btn" hidden data-i18n="demo.viewer.retake">Repetir foto</button>
                 </div>
-                <div class="progress" id="progreso" hidden aria-live="polite">
-                  <div class="progress-bar" id="progreso-barra"></div>
-                  <p class="small muted" id="progreso-txt">Analizando…</p>
+                <div class="progress" id="progress" hidden>
+                  <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="progress-text"></div>
+                  <p class="small muted" id="progress-text" aria-live="polite"></p>
                 </div>
-                <p class="small muted">Simulación: el resultado depende de la foto elegida. No usa internet.</p>
+                <p class="small muted" data-i18n="demo.viewer.simulationNote">Simulación: el resultado depende de la foto elegida. No usa internet.</p>
               </div>
 
               <!-- US06, US07, US08, US09, US10 -->
-              <div class="card" id="resultado" hidden aria-live="polite">
-                <h3>Resultado del diagnóstico</h3>
-                <div class="severity" id="sev-chip"></div>
-                <p class="result-title" id="res-plaga"></p>
-                <p class="muted" id="res-detalle"></p>
+              <div class="card" id="result-card" hidden aria-live="polite" tabindex="-1">
+                <h2 class="h3" data-i18n="demo.result.title">Resultado del diagnóstico</h2>
+                <p class="severity" id="severity-chip"></p>
+                <p class="result-title" id="result-pest"></p>
+                <p class="muted" id="result-detail"></p>
 
                 <div class="confidence">
-                  <p class="small"><strong id="res-pregunta">¿Qué tan seguro es este resultado?</strong></p>
-                  <div class="meter" role="img" id="meter" aria-label="Confianza"><div class="meter-fill" id="meter-fill"></div></div>
-                  <p class="small" id="res-confianza"></p>
+                  <p class="small"><strong id="confidence-question" data-i18n="demo.result.confidenceQuestion">¿Qué tan seguro es este resultado?</strong></p>
+                  <div class="meter" role="meter" id="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="confidence-question"><div class="meter-fill" id="meter-fill"></div></div>
+                  <p class="small" id="result-confidence"></p>
                 </div>
 
                 <div class="field-inline">
-                  <label class="choice"><input type="checkbox" id="chk-gps" checked> Asociar mi ubicación (GPS)</label>
-                  <p class="small muted" id="res-gps"></p>
+                  <label class="choice"><input type="checkbox" id="gps-check" checked> <span data-i18n="demo.result.gps">Asociar mi ubicación (GPS)</span></label>
+                  <p class="small muted" id="gps-text"></p>
                 </div>
 
                 <div class="field">
-                  <label for="sel-parcela">Parcela</label>
-                  <select id="sel-parcela">
-                    <option>Parcela 1 · Lote 2</option>
-                    <option>Parcela 2 · Lote 1</option>
-                    <option>Parcela 3 · Lote 4</option>
+                  <label for="plot-select" data-i18n="demo.result.plot">Parcela</label>
+                  <select id="plot-select">
+                    <option value="plot1" data-i18n="plots.plot1">Parcela 1 · Lote 2</option>
+                    <option value="plot2" data-i18n="plots.plot2">Parcela 2 · Lote 1</option>
+                    <option value="plot3" data-i18n="plots.plot3">Parcela 3 · Lote 4</option>
                   </select>
                 </div>
 
                 <div class="btn-row">
-                  <button class="btn" type="button" id="btn-guardar">Guardar en el historial</button>
-                  <button class="btn btn-outline" type="button" id="btn-ver-tratamiento">¿Qué hacer ahora?</button>
-                  <button class="btn btn-outline" type="button" id="btn-escuchar">Escuchar</button>
+                  <button class="btn" type="button" id="save-btn" data-i18n="demo.result.save">Guardar en el historial</button>
+                  <button class="btn btn-outline" type="button" id="see-treatment-btn" data-i18n="demo.result.whatNow">¿Qué hacer ahora?</button>
+                  <button class="btn btn-outline" type="button" id="listen-btn" data-i18n="demo.result.listen">Escuchar</button>
                 </div>
-                <p class="success-inline" id="msg-guardado" role="status"></p>
+                <p class="success-inline" id="save-msg" role="status"></p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ============ 2. HISTORIAL (EP02: US11 a US19) ============ -->
-        <div class="panel" role="tabpanel" id="panel-historial" aria-labelledby="tab-historial" hidden>
+        <!-- ============ 2. HISTORY (EP02: US11 to US19) ============ -->
+        <div class="panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
           <div class="card">
-            <h3>Filtrar inspecciones</h3>
+            <h2 class="h3" data-i18n="demo.history.filterTitle">Filtrar inspecciones</h2>
             <div class="filters">
-              <div class="field"><label for="f-parcela">Parcela</label>
-                <select id="f-parcela"><option value="">Todas</option><option>Parcela 1 · Lote 2</option><option>Parcela 2 · Lote 1</option><option>Parcela 3 · Lote 4</option></select></div>
-              <div class="field"><label for="f-cultivo">Cultivo</label>
-                <select id="f-cultivo"><option value="">Todas</option><option value="cacao">Cacao</option><option value="cafe">Café</option></select></div>
-              <div class="field"><label for="f-plaga">Patología</label>
-                <select id="f-plaga"><option value="">Todas</option><option>Moniliasis</option><option>Mazorca negra</option><option>Roya del café</option></select></div>
-              <div class="field"><label for="f-orden">Orden</label>
-                <select id="f-orden"><option value="desc">Más recientes primero</option><option value="asc">Más antiguas primero</option></select></div>
+              <div class="field"><label for="history-plot-filter" data-i18n="demo.result.plot">Parcela</label>
+                <select id="history-plot-filter"><option value="" data-i18n="common.all">Todas</option><option value="plot1" data-i18n="plots.plot1">Parcela 1 · Lote 2</option><option value="plot2" data-i18n="plots.plot2">Parcela 2 · Lote 1</option><option value="plot3" data-i18n="plots.plot3">Parcela 3 · Lote 4</option></select></div>
+              <div class="field"><label for="history-crop-filter" data-i18n="common.crop">Cultivo</label>
+                <select id="history-crop-filter"><option value="" data-i18n="common.all">Todas</option><option value="cocoa" data-i18n="crops.cocoa">Cacao</option><option value="coffee" data-i18n="crops.coffee">Café</option></select></div>
+              <div class="field"><label for="history-pest-filter" data-i18n="common.pest">Patología</label>
+                <select id="history-pest-filter"><option value="" data-i18n="common.all">Todas</option><option value="frostyPodRot" data-i18n="pests.frostyPodRot">Moniliasis</option><option value="blackPod" data-i18n="pests.blackPod">Mazorca negra</option><option value="coffeeRust" data-i18n="pests.coffeeRust">Roya del café</option></select></div>
+              <div class="field"><label for="history-order" data-i18n="demo.history.order">Orden</label>
+                <select id="history-order"><option value="desc" data-i18n="demo.history.newestFirst">Más recientes primero</option><option value="asc" data-i18n="demo.history.oldestFirst">Más antiguas primero</option></select></div>
             </div>
           </div>
 
           <div class="grid grid-2 demo-cols">
             <div>
-              <ul class="record-list" id="lista-historial" aria-label="Inspecciones guardadas"></ul>
-              <p class="muted" id="historial-vacio">Aún no hay inspecciones. Haz un diagnóstico y guárdalo.</p>
+              <ul class="record-list" id="history-list" data-i18n-attr="aria-label:demo.history.listLabel" aria-label="Inspecciones guardadas"></ul>
+              <p class="muted" id="history-empty"></p>
             </div>
-            <div class="card" id="detalle-inspeccion">
-              <h3>Detalle de la inspección</h3>
-              <p class="muted small" id="detalle-vacio">Elige una inspección de la lista para ver su imagen y sus datos.</p>
-              <div id="detalle-contenido" hidden>
-                <img id="det-img" alt="" class="det-img">
-                <dl class="dl" id="det-datos"></dl>
+            <div class="card" id="inspection-detail">
+              <h2 class="h3" data-i18n="demo.history.detailTitle">Detalle de la inspección</h2>
+              <p class="muted small" id="detail-empty" data-i18n="demo.history.detailEmpty">Elige una inspección de la lista para ver su imagen y sus datos.</p>
+              <div id="detail-content" hidden>
+                <img id="detail-image" alt="" class="detail-image">
+                <dl class="dl" id="detail-data"></dl>
 
                 <div class="field">
-                  <label for="det-notas">Notas de la inspección</label>
-                  <textarea id="det-notas" rows="3"></textarea>
-                  <p class="small muted" id="det-nota-ayuda"></p>
+                  <label for="detail-notes" data-i18n="demo.history.notes">Notas de la inspección</label>
+                  <textarea id="detail-notes" rows="3" aria-describedby="detail-notes-help"></textarea>
+                  <p class="small muted" id="detail-notes-help"></p>
                 </div>
-                <button class="btn btn-small" type="button" id="btn-guardar-nota">Guardar nota</button>
+                <button class="btn btn-small" type="button" id="save-note-btn" data-i18n="demo.history.saveNote">Guardar nota</button>
 
-                <h4>Acciones de control</h4>
-                <ul class="plain-list" id="det-acciones"></ul>
+                <h3 class="h4" data-i18n="demo.history.controlActions">Acciones de control</h3>
+                <ul class="plain-list" id="detail-actions"></ul>
                 <div class="field">
-                  <label for="accion-texto">Acción aplicada</label>
-                  <input type="text" id="accion-texto" placeholder="Ej.: Retiré las mazorcas enfermas">
-                  <div class="error-msg" id="accion-error"></div>
+                  <label for="action-text" data-i18n="demo.history.appliedAction">Acción aplicada</label>
+                  <input type="text" id="action-text" aria-describedby="action-error" data-i18n-attr="placeholder:demo.history.appliedActionPlaceholder" placeholder="Ej.: Retiré las mazorcas enfermas">
+                  <p class="error-msg" id="action-error"></p>
                 </div>
-                <button class="btn btn-outline btn-small" type="button" id="btn-registrar-accion">Registrar acción</button>
+                <button class="btn btn-outline btn-small" type="button" id="log-action-btn" data-i18n="demo.history.logAction">Registrar acción</button>
               </div>
               <div class="sync-box">
-                <p class="small"><strong>Sincronización</strong></p>
-                <p class="small muted" id="sync-estado">Sin expedientes pendientes.</p>
-                <button class="btn btn-small" type="button" id="btn-sincronizar">Sincronizar ahora</button>
+                <p class="small"><strong data-i18n="demo.history.sync">Sincronización</strong></p>
+                <p class="small muted" id="sync-status" aria-live="polite"></p>
+                <button class="btn btn-small" type="button" id="sync-btn" data-i18n="demo.history.syncNow">Sincronizar ahora</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ============ 3. ALERTAS Y MAPA (EP03: US15, US20 a US27) ============ -->
-        <div class="panel" role="tabpanel" id="panel-alertas" aria-labelledby="tab-alertas" hidden>
+        <!-- ============ 3. ALERTS AND MAP (EP03: US15, US20 to US27) ============ -->
+        <div class="panel" role="tabpanel" id="panel-alerts" aria-labelledby="tab-alerts" tabindex="0" hidden>
           <div class="grid grid-2 demo-cols">
             <div>
               <div class="card">
-                <h3>Cuándo avisar</h3>
-                <p class="muted small">Tu cooperativa y tu técnico reciben un aviso cuando un diagnóstico llega a este nivel o a uno mayor.</p>
+                <h2 class="h3" data-i18n="demo.alerts.whenTitle">Cuándo avisar</h2>
+                <p class="muted small" data-i18n="demo.alerts.whenText">Tu cooperativa y tu técnico reciben un aviso cuando un diagnóstico llega a este nivel o a uno mayor.</p>
                 <div class="field">
-                  <label for="umbral-sev">Severidad mínima</label>
-                  <select id="umbral-sev">
-                    <option value="1">Leve</option>
-                    <option value="2" selected>Moderada</option>
-                    <option value="3">Crítica</option>
+                  <label for="threshold-severity" data-i18n="demo.alerts.minSeverity">Severidad mínima</label>
+                  <select id="threshold-severity">
+                    <option value="1" data-i18n="severity.mild">Leve</option>
+                    <option value="2" selected data-i18n="severity.moderate">Moderada</option>
+                    <option value="3" data-i18n="severity.critical">Crítica</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="umbral-conf">Confianza mínima: <span id="umbral-conf-val">60</span> %</label>
-                  <input type="range" id="umbral-conf" min="40" max="95" value="60" step="5">
+                  <label for="threshold-confidence"><span data-i18n="demo.alerts.minConfidence">Confianza mínima:</span> <span id="threshold-confidence-value">60</span> %</label>
+                  <input type="range" id="threshold-confidence" min="40" max="95" value="60" step="5">
                 </div>
-                <p class="small success-inline" id="msg-umbral" role="status"></p>
+                <p class="small success-inline" id="threshold-msg" role="status"></p>
               </div>
 
               <div class="card">
                 <div class="list-head">
-                  <h3>Alertas</h3>
+                  <h2 class="h3" data-i18n="demo.alerts.title">Alertas</h2>
                   <div class="field-inline">
-                    <label for="alertas-orden" class="small">Ordenar</label>
-                    <select id="alertas-orden"><option value="riesgo">Por riesgo</option><option value="fecha">Por fecha</option></select>
+                    <label for="alerts-order" class="small" data-i18n="demo.alerts.sort">Ordenar</label>
+                    <select id="alerts-order"><option value="risk" data-i18n="demo.alerts.byRisk">Por riesgo</option><option value="date" data-i18n="demo.alerts.byDate">Por fecha</option></select>
                   </div>
                 </div>
-                <ul class="record-list" id="lista-alertas" aria-label="Alertas activas"></ul>
-                <p class="muted" id="alertas-vacio">No hay alertas. Guarda un diagnóstico que supere el umbral.</p>
+                <ul class="record-list" id="alerts-list" data-i18n-attr="aria-label:demo.alerts.listLabel" aria-label="Alertas activas"></ul>
+                <p class="muted" id="alerts-empty" data-i18n="demo.alerts.empty">No hay alertas. Guarda un diagnóstico que supere el umbral.</p>
               </div>
             </div>
 
             <div>
-              <div class="card" id="detalle-alerta">
-                <h3>Detalle de la alerta</h3>
-                <p class="muted small" id="alerta-vacia">Elige una alerta para ver su detalle.</p>
-                <dl class="dl" id="alerta-datos" hidden></dl>
-                <div id="alerta-acciones" hidden>
+              <div class="card" id="alert-detail">
+                <h2 class="h3" data-i18n="demo.alerts.detailTitle">Detalle de la alerta</h2>
+                <p class="muted small" id="alert-empty" data-i18n="demo.alerts.detailEmpty">Elige una alerta para ver su detalle.</p>
+                <dl class="dl" id="alert-data" hidden></dl>
+                <div id="alert-actions" hidden>
                   <div class="field">
-                    <label for="reinspeccion-fecha">Reinspección programada</label>
-                    <input type="date" id="reinspeccion-fecha">
-                    <div class="error-msg" id="reinspeccion-error"></div>
+                    <label for="reinspection-date" data-i18n="demo.alerts.reinspection">Reinspección programada</label>
+                    <input type="date" id="reinspection-date" aria-describedby="reinspection-error">
+                    <p class="error-msg" id="reinspection-error"></p>
                   </div>
-                  <button class="btn btn-small" type="button" id="btn-programar">Programar reinspección</button>
-                  <p class="success-inline small" id="msg-reinspeccion" role="status"></p>
-                  <h4>Evolución del foco</h4>
-                  <div class="evolution" id="evolucion" aria-label="Evolución de la incidencia"></div>
-                  <p class="small" id="evolucion-txt"></p>
+                  <button class="btn btn-small" type="button" id="schedule-btn" data-i18n="demo.alerts.schedule">Programar reinspección</button>
+                  <p class="success-inline small" id="reinspection-msg" role="status"></p>
+                  <h3 class="h4" data-i18n="demo.alerts.evolutionTitle">Evolución del foco</h3>
+                  <div class="evolution" id="evolution" role="img" data-i18n-attr="aria-label:demo.alerts.evolutionLabel" aria-label="Evolución de la incidencia"></div>
+                  <p class="small" id="evolution-text"></p>
                 </div>
               </div>
 
               <div class="card">
-                <h3>Mapa de la parcela</h3>
-                <div class="map-tools">
-                  <label class="choice"><input type="radio" name="mapa-modo" value="pines" checked> Focos</label>
-                  <label class="choice"><input type="radio" name="mapa-modo" value="calor"> Mapa de calor</label>
-                </div>
-                <div class="plot-map" id="mapa" role="img" aria-label="Mapa de la parcela con los focos detectados"></div>
-                <p class="small muted" id="mapa-leyenda">Cada pin es una inspección con coordenadas. Pulsa un pin para ver su alerta.</p>
+                <h2 class="h3" data-i18n="demo.map.title">Mapa de la parcela</h2>
+                <fieldset class="map-tools">
+                  <legend class="sr-only" data-i18n="demo.map.modeLabel">Tipo de mapa</legend>
+                  <label class="choice"><input type="radio" name="map-mode" value="pins" checked> <span data-i18n="demo.map.pins">Focos</span></label>
+                  <label class="choice"><input type="radio" name="map-mode" value="heat"> <span data-i18n="demo.map.heat">Mapa de calor</span></label>
+                </fieldset>
+                <div class="plot-map" id="plot-map" role="group" data-i18n-attr="aria-label:demo.map.label;data-boundary-label:demo.map.boundary" aria-label="Mapa de la parcela con los focos detectados" data-boundary-label="Límite de la parcela"></div>
+                <p class="small muted" id="map-legend"></p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ============ 4. TRATAMIENTO (EP04: US28 a US36) ============ -->
-        <div class="panel" role="tabpanel" id="panel-tratamiento" aria-labelledby="tab-tratamiento" hidden>
+        <!-- ============ 4. TREATMENT (EP04: US28 to US36) ============ -->
+        <div class="panel" role="tabpanel" id="panel-treatment" aria-labelledby="tab-treatment" tabindex="0" hidden>
           <div class="grid grid-2 demo-cols">
             <div class="card">
-              <h3>Tratamiento recomendado</h3>
+              <h2 class="h3" data-i18n="demo.treatment.title">Tratamiento recomendado</h2>
               <div class="field">
-                <label for="trat-inspeccion">Diagnóstico</label>
-                <select id="trat-inspeccion"></select>
+                <label for="treatment-inspection" data-i18n="demo.treatment.diagnosis">Diagnóstico</label>
+                <select id="treatment-inspection"></select>
               </div>
-              <p class="muted small" id="trat-vacio">Guarda un diagnóstico para ver su tratamiento.</p>
-              <div id="trat-contenido" hidden>
-                <div class="severity" id="trat-sev"></div>
-                <p class="result-title" id="trat-plaga"></p>
-                <p id="trat-prioridad" class="priority"></p>
-                <h4>Recomendación</h4>
-                <p id="trat-recomendacion"></p>
-                <div id="trat-mip" class="note-box" hidden></div>
-                <h4>Guía paso a paso</h4>
-                <ol class="steps-list" id="trat-pasos"></ol>
-                <h4>Dosificación y equipo de protección</h4>
-                <ul class="plain-list" id="trat-dosis"></ul>
+              <p class="muted small" id="treatment-empty" data-i18n="demo.treatment.empty">Guarda un diagnóstico para ver su tratamiento.</p>
+              <div id="treatment-content" hidden>
+                <p class="severity" id="treatment-severity"></p>
+                <p class="result-title" id="treatment-pest"></p>
+                <p id="treatment-priority" class="priority"></p>
+                <h3 class="h4" data-i18n="demo.treatment.recommendation">Recomendación</h3>
+                <p id="treatment-recommendation"></p>
+                <div id="treatment-ipm" class="note-box" hidden></div>
+                <h3 class="h4" data-i18n="demo.treatment.stepByStep">Guía paso a paso</h3>
+                <ol class="steps-list" id="treatment-steps"></ol>
+                <h3 class="h4" data-i18n="demo.treatment.dosage">Dosificación y equipo de protección</h3>
+                <ul class="plain-list" id="treatment-dosage"></ul>
                 <div class="warning-box" role="note">
-                  <strong>Advertencias de seguridad</strong>
-                  <ul class="plain-list" id="trat-advertencias"></ul>
+                  <strong data-i18n="demo.treatment.warningsTitle">Advertencias de seguridad</strong>
+                  <ul class="plain-list" id="treatment-warnings"></ul>
                 </div>
               </div>
             </div>
 
-            <div class="card" id="trat-registro" hidden>
-              <h3>Registrar la acción</h3>
+            <div class="card" id="treatment-log" hidden>
+              <h2 class="h3" data-i18n="demo.treatment.logTitle">Registrar la acción</h2>
               <div class="field">
-                <label for="trat-accion">¿Qué hiciste?</label>
-                <textarea id="trat-accion" rows="3" placeholder="Ej.: Apliqué el fungicida en las plantas del borde"></textarea>
-                <div class="error-msg" id="trat-accion-error"></div>
+                <label for="treatment-action" data-i18n="demo.treatment.whatDidYouDo">¿Qué hiciste?</label>
+                <textarea id="treatment-action" rows="3" aria-describedby="treatment-action-error" data-i18n-attr="placeholder:demo.treatment.actionPlaceholder" placeholder="Ej.: Apliqué el fungicida en las plantas del borde"></textarea>
+                <p class="error-msg" id="treatment-action-error"></p>
               </div>
               <div class="btn-row">
-                <button class="btn" type="button" id="btn-trat-guardar">Registrar acción</button>
-                <button class="btn btn-outline" type="button" id="btn-trat-pendiente">Marcar como pendiente</button>
+                <button class="btn" type="button" id="treatment-save-btn" data-i18n="demo.history.logAction">Registrar acción</button>
+                <button class="btn btn-outline" type="button" id="treatment-pending-btn" data-i18n="demo.treatment.markPending">Marcar como pendiente</button>
               </div>
-              <p class="success-inline" id="trat-msg" role="status"></p>
+              <p class="success-inline" id="treatment-msg" role="status"></p>
 
-              <h4>Estado del tratamiento</h4>
-              <ul class="plain-list" id="trat-estados"></ul>
+              <h3 class="h4" data-i18n="demo.treatment.statusTitle">Estado del tratamiento</h3>
+              <ul class="plain-list" id="treatment-status"></ul>
 
               <div class="support-box">
-                <h4>¿Necesitas apoyo técnico?</h4>
-                <p class="small muted" id="trat-apoyo-ayuda">Si el caso es crítico o no estás seguro, pide orientación antes de aplicar.</p>
-                <button class="btn btn-outline btn-small" type="button" id="btn-apoyo">Solicitar apoyo técnico</button>
+                <h3 class="h4" data-i18n="demo.treatment.supportTitle">¿Necesitas apoyo técnico?</h3>
+                <p class="small muted" id="support-help"></p>
+                <button class="btn btn-outline btn-small" type="button" id="support-btn" data-i18n="demo.treatment.requestSupport">Solicitar apoyo técnico</button>
                 <div class="chat" id="chat" hidden>
-                  <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+                  <div class="chat-log" id="chat-log" role="log" aria-live="polite" tabindex="0" data-i18n-attr="aria-label:demo.chat.logLabel" aria-label="Conversación con el técnico"></div>
                   <form class="chat-form" id="chat-form" novalidate>
-                    <label for="chat-texto" class="sr-only">Mensaje para el técnico</label>
-                    <input type="text" id="chat-texto" placeholder="Escribe tu mensaje">
-                    <button class="btn btn-small" type="submit">Enviar</button>
+                    <label for="chat-input" class="sr-only" data-i18n="demo.chat.inputLabel">Mensaje para el técnico</label>
+                    <input type="text" id="chat-input" data-i18n-attr="placeholder:demo.chat.placeholder" placeholder="Escribe tu mensaje">
+                    <button class="btn btn-small" type="submit" data-i18n="demo.chat.send">Enviar</button>
                   </form>
-                  <p class="small muted">Chat simulado en memoria: se borra al recargar.</p>
+                  <p class="small muted" data-i18n="demo.chat.note">Chat simulado en memoria: se borra al recargar.</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ============ 5. COOPERATIVA (EP05: US37, US40, US41, US44) ============ -->
-        <div class="panel" role="tabpanel" id="panel-cooperativa" aria-labelledby="tab-cooperativa" hidden>
-          <div class="kpis" id="kpis" aria-label="Indicadores de la cooperativa"></div>
+        <!-- ============ 5. COOPERATIVE (EP05: US37, US40, US41, US44) ============ -->
+        <div class="panel" role="tabpanel" id="panel-cooperative" aria-labelledby="tab-cooperative" tabindex="0" hidden>
+          <div class="kpis" id="kpis" role="group" data-i18n-attr="aria-label:demo.coop.kpisLabel" aria-label="Indicadores de la cooperativa"></div>
           <div class="card">
-            <h3>Reporte consolidado</h3>
+            <h2 class="h3" data-i18n="demo.coop.reportTitle">Reporte consolidado</h2>
             <div class="filters">
-              <div class="field"><label for="r-campana">Campaña</label>
-                <select id="r-campana"><option value="">Todas</option><option>2026</option><option>2025</option></select></div>
-              <div class="field"><label for="r-cultivo">Cultivo</label>
-                <select id="r-cultivo"><option value="">Todas</option><option value="cacao">Cacao</option><option value="cafe">Café</option></select></div>
-              <div class="field"><label for="r-plaga">Plaga</label>
-                <select id="r-plaga"><option value="">Todas</option><option>Moniliasis</option><option>Mazorca negra</option><option>Roya del café</option></select></div>
+              <div class="field"><label for="report-season" data-i18n="common.season">Campaña</label>
+                <select id="report-season"><option value="" data-i18n="common.all">Todas</option><option>2026</option><option>2025</option></select></div>
+              <div class="field"><label for="report-crop" data-i18n="common.crop">Cultivo</label>
+                <select id="report-crop"><option value="" data-i18n="common.all">Todas</option><option value="cocoa" data-i18n="crops.cocoa">Cacao</option><option value="coffee" data-i18n="crops.coffee">Café</option></select></div>
+              <div class="field"><label for="report-pest" data-i18n="common.pestShort">Plaga</label>
+                <select id="report-pest"><option value="" data-i18n="common.all">Todas</option><option value="frostyPodRot" data-i18n="pests.frostyPodRot">Moniliasis</option><option value="blackPod" data-i18n="pests.blackPod">Mazorca negra</option><option value="coffeeRust" data-i18n="pests.coffeeRust">Roya del café</option></select></div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table" id="tabla-socios">
-                <caption class="sr-only">Socios de la cooperativa y su estado fitosanitario</caption>
-                <thead><tr><th scope="col">Socio</th><th scope="col">Cultivo</th><th scope="col">Campaña</th><th scope="col">Plaga principal</th><th scope="col">Casos</th><th scope="col">Estado</th></tr></thead>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="members-caption">
+              <table class="data-table" id="members-table">
+                <caption class="sr-only" id="members-caption" data-i18n="demo.coop.tableCaption">Socios de la cooperativa y su estado fitosanitario</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="demo.coop.member">Socio</th>
+                    <th scope="col" data-i18n="common.crop">Cultivo</th>
+                    <th scope="col" data-i18n="common.season">Campaña</th>
+                    <th scope="col" data-i18n="demo.coop.mainPest">Plaga principal</th>
+                    <th scope="col" data-i18n="demo.coop.cases">Casos</th>
+                    <th scope="col" data-i18n="demo.coop.status">Estado</th>
+                  </tr>
+                </thead>
                 <tbody></tbody>
               </table>
             </div>
             <div class="btn-row">
-              <button class="btn" type="button" id="btn-exportar">Exportar reporte (CSV)</button>
-              <span class="small success-inline" id="msg-exportar" role="status"></span>
+              <button class="btn" type="button" id="export-btn" data-i18n="demo.coop.export">Exportar reporte (CSV)</button>
+              <span class="small success-inline" id="export-msg" role="status"></span>
             </div>
           </div>
-          <div class="card" id="socio-detalle" hidden>
-            <h3 id="socio-nombre"></h3>
-            <p class="muted small" id="socio-resumen"></p>
-            <ul class="plain-list" id="socio-parcelas"></ul>
+          <div class="card" id="member-detail" hidden tabindex="-1">
+            <h2 class="h3" id="member-name"></h2>
+            <p class="muted small" id="member-summary"></p>
+            <ul class="plain-list" id="member-plots"></ul>
           </div>
         </div>
 
       </div>
     </section>
 
-    <section class="cta">
-      <h2>¿Quieres ver AgroIA en tu cooperativa?</h2>
-      <a class="btn" href="index.html#demo">Solicitar demostración</a>
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title" data-i18n="cta.title">¿Quieres ver AgroIA en tu cooperativa?</h2>
+      <a class="btn" href="index.html#request-demo" data-i18n="cta.button">Solicitar demostración</a>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <div>
-        <strong>AgroIA</strong> · Sistema móvil offline-first para café y cacao<br>
-        u201914295@upc.edu.pe
-      </div>
-      <div>
-        Demo simulada: los datos son de ejemplo y no se envían a ningún servidor.<br>
-        © 2026 AgroIA · UPC · IHC y Tecnologías Móviles
-      </div>
+      <p>
+        <strong>AgroIA</strong> · <span data-i18n="footer.tagline">Sistema móvil offline-first para café y cacao</span><br>
+        <a href="mailto:u201914295@upc.edu.pe">u201914295@upc.edu.pe</a>
+      </p>
+      <p>
+        <span data-i18n="footer.demoNote">Demo simulada: los datos son de ejemplo y no se envían a ningún servidor.</span><br>
+        <span data-i18n="footer.course">© 2026 AgroIA · UPC · IHC y Tecnologías Móviles</span>
+      </p>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="assets/scripts/i18n.js"></script>
   <script src="assets/scripts/main.js"></script>
   <script src="assets/scripts/demo.js"></script>
 </body>
